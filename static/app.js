@@ -544,7 +544,11 @@ class WalletScanner {
             return;
         }
 
+        // Show batch actions
+        document.getElementById('batch-actions').style.display = 'block';
+
         let html = '<div class="approvals-table"><table><thead><tr>' +
+            '<th><input type="checkbox" id="select-all-checkbox" onchange="scanner.toggleSelectAll(this)"></th>' +
             '<th>Token</th><th>Spender</th><th>Allowance</th><th>Action</th>' +
             '</tr></thead><tbody>';
 
@@ -555,6 +559,7 @@ class WalletScanner {
 
             html += `
                 <tr class="${approval.isInfinite ? 'dangerous' : ''}">
+                    <td><input type="checkbox" class="approval-checkbox" data-index="${index}" onchange="scanner.updateSelectedCount()"></td>
                     <td>${approval.symbol}</td>
                     <td class="address-cell">
                         ${approval.spenderAddress.slice(0, 6)}...${approval.spenderAddress.slice(-4)}
@@ -573,7 +578,214 @@ class WalletScanner {
         approvalsList.innerHTML = html;
     }
 
+    toggleSelectAll(checkbox) {
+        const checkboxes = document.querySelectorAll('.approval-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = checkbox.checked;
+        });
+        this.updateSelectedCount();
+    }
+
+    selectAll() {
+        document.getElementById('select-all-checkbox').checked = true;
+        this.toggleSelectAll(document.getElementById('select-all-checkbox'));
+    }
+
+    selectDangerous() {
+        // Uncheck all first
+        document.querySelectorAll('.approval-checkbox').forEach(cb => cb.checked = false);
+        
+        // Check only dangerous (infinite) ones
+        this.approvals.forEach((approval, index) => {
+            if (approval.isInfinite) {
+                const checkbox = document.querySelector(`.approval-checkbox[data-index="${index}"]`);
+                if (checkbox) checkbox.checked = true;
+            }
+        });
+        this.updateSelectedCount();
+    }
+
+    updateSelectedCount() {
+        const selectedCheckboxes = document.querySelectorAll('.approval-checkbox:checked');
+        const count = selectedCheckboxes.length;
+        
+        document.getElementById('selected-count').textContent = count;
+        document.getElementById('revoke-selected-btn').disabled = count === 0;
+        
+        this.selectedApprovals.clear();
+        selectedCheckboxes.forEach(cb => {
+            this.selectedApprovals.add(parseInt(cb.dataset.index));
+        });
+    }
+
+    async revokeSelected() {
+        if (this.selectedApprovals.size === 0) {
+            alert('Please select approvals to revoke');
+            return;
+        }
+
+        const count = this.selectedApprovals.size;
+        if (!confirm(`Are you sure you want to revoke ${count} approval(s)?\n\nThis will cost gas fees for each transaction.`)) {
+            return;
+        }
+
+        // Check if we need private key
+        if (this.connectionType === 'manual' && !this.manualPrivateKey) {
+            this.pendingRevokeAction = 'batch';
+            this.showPrivateKeyModal();
+            return;
+        }
+
+        await this.executeBatchRevoke();
+    }
+
+    async executeBatchRevoke() {
+        const indices = Array.from(this.selectedApprovals).sort((a, b) => b - a); // Reverse order to handle splicing
+        let successful = 0;
+        let failed = 0;
+
+        this.showLoading(`Revoking approvals: 0/${indices.length}`);
+
+        for (let i = 0; i < indices.length; i++) {
+            const index = indices[i];
+            const approval = this.approvals[index];
+
+            try {
+                document.getElementById('loading-text').textContent = 
+                    `Revoking ${approval.symbol}: ${i + 1}/${indices.length}`;
+
+                await this.executeRevoke(approval, index);
+                successful++;
+            } catch (error) {
+                console.error(`Failed to revoke ${approval.symbol}:`, error);
+                failed++;
+            }
+        }
+
+        this.hideLoading();
+        alert(`Batch revoke complete!\n\n✅ Successful: ${successful}\n❌ Failed: ${failed}`);
+        
+        // Clear selection
+        this.selectedApprovals.clear();
+        this.updateSelectedCount();
+    }
+
     async revokeApproval(index) {
+        const approval = this.approvals[index];
+        
+        if (!confirm(`Are you sure you want to revoke approval for ${approval.symbol}?\n\nThis will cost gas fees.`)) {
+            return;
+        }
+
+        // Check if we need private key
+        if (this.connectionType === 'manual' && !this.manualPrivateKey) {
+            this.pendingRevokeAction = { type: 'single', index };
+            this.showPrivateKeyModal();
+            return;
+        }
+
+        try {
+            this.showLoading('Revoking approval...');
+            await this.executeRevoke(approval, index);
+            this.hideLoading();
+            alert('✅ Approval revoked successfully!');
+        } catch (error) {
+            this.hideLoading();
+            console.error('Error revoking approval:', error);
+            alert('Failed to revoke approval: ' + error.message);
+        }
+    }
+
+    async executeRevoke(approval, index) {
+        let signer;
+        
+        if (this.connectionType === 'browser') {
+            signer = this.signer;
+        } else if (this.connectionType === 'manual') {
+            // Create wallet from private key
+            const wallet = new ethers.Wallet(this.manualPrivateKey, this.provider);
+            signer = wallet;
+        } else {
+            throw new Error('No signer available');
+        }
+
+        const contract = new ethers.Contract(approval.tokenAddress, ERC20_ABI, signer);
+        const tx = await contract.approve(approval.spenderAddress, 0);
+        
+        await tx.wait();
+
+        // Remove from list
+        this.approvals.splice(index, 1);
+        this.displayResults();
+    }
+
+    showPrivateKeyModal() {
+        document.getElementById('private-key-modal').style.display = 'flex';
+        document.getElementById('private-key-input').value = '';
+        document.getElementById('private-key-input').focus();
+    }
+
+    hidePrivateKeyModal() {
+        document.getElementById('private-key-modal').style.display = 'none';
+        this.pendingRevokeAction = null;
+    }
+
+    async confirmPrivateKey() {
+        const privateKey = document.getElementById('private-key-input').value.trim();
+        
+        if (!privateKey) {
+            alert('Please enter your private key');
+            return;
+        }
+
+        try {
+            // Validate private key
+            let pk = privateKey;
+            if (!pk.startsWith('0x')) {
+                pk = '0x' + pk;
+            }
+            
+            const wallet = new ethers.Wallet(pk);
+            
+            // Check if it matches the connected address
+            if (wallet.address.toLowerCase() !== this.walletAddress.toLowerCase()) {
+                alert(`❌ Private key mismatch!\n\nThis private key belongs to:\n${wallet.address}\n\nBut you connected:\n${this.walletAddress}\n\nPlease enter the correct private key.`);
+                return;
+            }
+            
+            this.manualPrivateKey = pk;
+            this.hidePrivateKeyModal();
+            
+            // Execute pending action
+            if (this.pendingRevokeAction) {
+                if (this.pendingRevokeAction === 'batch') {
+                    await this.executeBatchRevoke();
+                } else if (this.pendingRevokeAction.type === 'single') {
+                    const approval = this.approvals[this.pendingRevokeAction.index];
+                    try {
+                        this.showLoading('Revoking approval...');
+                        await this.executeRevoke(approval, this.pendingRevokeAction.index);
+                        this.hideLoading();
+                        alert('✅ Approval revoked successfully!');
+                    } catch (error) {
+                        this.hideLoading();
+                        alert('Failed to revoke: ' + error.message);
+                    }
+                }
+                this.pendingRevokeAction = null;
+            }
+            
+        } catch (error) {
+            console.error('Invalid private key:', error);
+            alert('Invalid private key. Please check and try again.');
+        }
+    }
+
+    cancelPrivateKey() {
+        this.hidePrivateKeyModal();
+    }
+
+    async revokeApproval_OLD(index) {
         const approval = this.approvals[index];
         
         if (!confirm(`Are you sure you want to revoke approval for ${approval.symbol}?\n\nThis will cost gas fees.`)) {
