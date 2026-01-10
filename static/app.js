@@ -44,8 +44,8 @@ const NETWORK_CONFIGS = {
     },
     42161: { 
         name: 'Arbitrum', 
-        rpc: 'https://arb1.arbitrum.io/rpc',
-        fallbackRpc: ['https://rpc.ankr.com/arbitrum'],
+        rpc: 'https://rpc.ankr.com/arbitrum',
+        fallbackRpc: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-rpc.publicnode.com', 'https://1rpc.io/arb'],
         explorer: 'https://arbiscan.io' 
     },
     42220: { 
