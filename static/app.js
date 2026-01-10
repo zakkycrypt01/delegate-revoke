@@ -6,11 +6,23 @@ const NETWORK_CONFIGS = {
         fallbackRpc: ['https://eth.llamarpc.com', 'https://cloudflare-eth.com'],
         explorer: 'https://etherscan.io' 
     },
+    10: { 
+        name: 'Optimism', 
+        rpc: 'https://rpc.ankr.com/optimism',
+        fallbackRpc: ['https://mainnet.optimism.io', 'https://optimism-rpc.publicnode.com', 'https://1rpc.io/op'],
+        explorer: 'https://optimistic.etherscan.io' 
+    },
     56: { 
         name: 'BSC', 
         rpc: 'https://bsc-dataseed1.binance.org/',
         fallbackRpc: ['https://bsc-dataseed2.binance.org/', 'https://rpc.ankr.com/bsc'],
         explorer: 'https://bscscan.com' 
+    },
+    100: { 
+        name: 'Gnosis', 
+        rpc: 'https://rpc.gnosischain.com',
+        fallbackRpc: ['https://gnosis-rpc.publicnode.com'],
+        explorer: 'https://gnosisscan.io' 
     },
     137: { 
         name: 'Polygon', 
@@ -18,17 +30,41 @@ const NETWORK_CONFIGS = {
         fallbackRpc: ['https://rpc.ankr.com/polygon', 'https://polygon-bor.publicnode.com'],
         explorer: 'https://polygonscan.com' 
     },
+    324: { 
+        name: 'zkSync Era', 
+        rpc: 'https://mainnet.era.zksync.io',
+        fallbackRpc: ['https://zksync-rpc.publicnode.com', 'https://1rpc.io/zksync'],
+        explorer: 'https://explorer.zksync.io' 
+    },
+    8453: { 
+        name: 'Base', 
+        rpc: 'https://rpc.ankr.com/base',
+        fallbackRpc: ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base'],
+        explorer: 'https://basescan.org' 
+    },
     42161: { 
         name: 'Arbitrum', 
         rpc: 'https://arb1.arbitrum.io/rpc',
         fallbackRpc: ['https://rpc.ankr.com/arbitrum'],
         explorer: 'https://arbiscan.io' 
     },
+    42220: { 
+        name: 'Celo', 
+        rpc: 'https://forno.celo.org',
+        fallbackRpc: ['https://celo-rpc.publicnode.com'],
+        explorer: 'https://celoscan.io' 
+    },
     43114: { 
         name: 'Avalanche', 
         rpc: 'https://api.avax.network/ext/bc/C/rpc',
         fallbackRpc: ['https://rpc.ankr.com/avalanche'],
         explorer: 'https://snowtrace.io' 
+    },
+    59144: { 
+        name: 'Linea', 
+        rpc: 'https://rpc.linea.build',
+        fallbackRpc: ['https://linea-rpc.publicnode.com'],
+        explorer: 'https://lineascan.build' 
     }
 };
 
