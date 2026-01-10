@@ -33,7 +33,7 @@ const NETWORK_CONFIGS = {
     324: { 
         name: 'zkSync Era', 
         rpc: 'https://mainnet.era.zksync.io',
-        fallbackRpc: ['https://zksync-rpc.publicnode.com'],
+        fallbackRpc: ['https://zksync-rpc.publicnode.com', 'https://1rpc.io/zksync'],
         explorer: 'https://explorer.zksync.io' 
     },
     8453: { 
