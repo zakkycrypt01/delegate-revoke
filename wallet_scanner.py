@@ -106,13 +106,58 @@ class WalletScanner:
             print(f"⚠️  Error fetching approval events: {e}")
             return []
     
-    def check_approval(self, token_address: str, spender_address: str) -> Dict[str, Any]:
+    def get_approval_transaction_history(self, log: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Get transaction details for an approval event
+        
+        Args:
+            log: Approval event log from blockchain
+            
+        Returns:
+            Dictionary with transaction history
+        """
+        try:
+            tx_hash = log.get('transactionHash', '').hex() if isinstance(log.get('transactionHash'), bytes) else log.get('transactionHash')
+            block_number = log.get('blockNumber', 0)
+            log_index = log.get('logIndex', 0)
+            
+            # Try to get transaction details
+            try:
+                tx = self.w3.eth.get_transaction(tx_hash)
+                timestamp = self.w3.eth.get_block(block_number)['timestamp']
+                
+                return {
+                    'tx_hash': tx_hash,
+                    'block_number': block_number,
+                    'log_index': log_index,
+                    'timestamp': timestamp,
+                    'from_address': tx['from'],
+                    'gas_used': tx.get('gas', 'N/A'),
+                    'gas_price_gwei': Web3.from_wei(tx.get('gasPrice', 0), 'gwei')
+                }
+            except Exception as e:
+                print(f"⚠️  Could not fetch transaction details: {e}")
+                return {
+                    'tx_hash': tx_hash,
+                    'block_number': block_number,
+                    'log_index': log_index,
+                    'timestamp': None,
+                    'from_address': None,
+                    'gas_used': 'N/A',
+                    'gas_price_gwei': 0
+                }
+        except Exception as e:
+            print(f"⚠️  Error getting transaction history: {e}")
+            return {}
+    
+    def check_approval(self, token_address: str, spender_address: str, log: Dict[str, Any] = None) -> Dict[str, Any]:
         """
         Check the current approval amount for a specific token and spender
         
         Args:
             token_address: ERC20 token contract address
             spender_address: Spender contract address
+            log: Optional approval event log for history
             
         Returns:
             Dictionary with approval details
@@ -145,6 +190,11 @@ class WalletScanner:
             except Exception:
                 balance = 0
             
+            # Get transaction history if log provided
+            tx_history = {}
+            if log:
+                tx_history = self.get_approval_transaction_history(log)
+            
             return {
                 'token_address': token_address,
                 'token_name': name,
@@ -157,7 +207,8 @@ class WalletScanner:
                 'is_dangerous': allowance > 0,
                 'risk_assessment': self.risk_scorer.score_approval(
                     spender_address, allowance, allowance >= INFINITE_APPROVAL * 0.9, symbol
-                )
+                ),
+                'transaction_history': tx_history
             }
         except Exception as e:
             print(f"⚠️  Error checking approval for {token_address}: {e}")
@@ -178,6 +229,9 @@ class WalletScanner:
         # Get all approval events
         approval_events = self.get_approval_events(from_block=from_block)
         
+        # Create a map of token-spender pairs to their logs for history tracking
+        approval_logs_map = {}
+        
         # Extract unique token-spender pairs
         unique_approvals = set()
         for event in approval_events:
@@ -185,7 +239,10 @@ class WalletScanner:
             spender_address = '0x' + event['topics'][2].hex()[-40:] if len(event['topics']) > 2 else None
             
             if spender_address:
-                unique_approvals.add((token_address.lower(), spender_address.lower()))
+                pair = (token_address.lower(), spender_address.lower())
+                unique_approvals.add(pair)
+                # Store the most recent log for this pair
+                approval_logs_map[pair] = event
         
         print(f"\n📊 Found {len(unique_approvals)} unique token-spender pairs to check\n")
         
@@ -198,7 +255,10 @@ class WalletScanner:
             if checked % 10 == 0:
                 print(f"Progress: {checked}/{len(unique_approvals)} checked...")
             
-            approval_info = self.check_approval(token_addr, spender_addr)
+            # Get the log for this approval pair
+            approval_log = approval_logs_map.get((token_addr, spender_addr))
+            
+            approval_info = self.check_approval(token_addr, spender_addr, approval_log)
             
             if approval_info and approval_info['is_dangerous']:
                 dangerous_approvals.append(approval_info)
