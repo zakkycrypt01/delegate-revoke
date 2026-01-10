@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Wallet Security Scanner</title>
+    <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Wallet Security Scanner</h1>
+            <p class="subtitle">Scan and revoke dangerous token approvals</p>
+        </header>
+
+        <!-- Wallet Connection Section -->
+        <div id="wallet-section" class="card">
+            <div id="connect-wallet">
+                <h2>Connect Your Wallet</h2>
+                <p class="info-text">Connect your wallet to scan for dangerous approvals. Your private keys never leave your browser.</p>
+                <button id="connect-btn" class="btn btn-primary">
+                    <span class="btn-icon">🔌</span>
+                    Connect Wallet
+                </button>
+                <p class="supported-wallets">Supports MetaMask, WalletConnect, Coinbase Wallet</p>
+            </div>
+
+            <div id="wallet-connected" style="display: none;">
+                <div class="wallet-info">
+                    <div class="wallet-address">
+                        <span class="label">Connected Wallet:</span>
+                        <span id="connected-address" class="address"></span>
+                        <button id="copy-address" class="btn-icon-small" title="Copy address">📋</button>
+                    </div>
+                    <div class="wallet-network">
+                        <span class="label">Network:</span>
+                        <span id="network-name"></span>
+                    </div>
+                    <button id="disconnect-btn" class="btn btn-secondary">Disconnect</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Selection -->
+        <div id="network-section" class="card" style="display: none;">
+            <h2>Select Network to Scan</h2>
+            <div class="network-grid">
+                <button class="network-btn" data-chain-id="1">
+                    <span class="network-icon">Ξ</span>
+                    <span>Ethereum</span>
+                </button>
+                <button class="network-btn" data-chain-id="56">
+                    <span class="network-icon">🔶</span>
+                    <span>BSC</span>
+                </button>
+                <button class="network-btn" data-chain-id="137">
+                    <span class="network-icon">🟣</span>
+                    <span>Polygon</span>
+                </button>
+                <button class="network-btn" data-chain-id="42161">
+                    <span class="network-icon">🔵</span>
+                    <span>Arbitrum</span>
+                </button>
+                <button class="network-btn" data-chain-id="43114">
+                    <span class="network-icon">🔺</span>
+                    <span>Avalanche</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Scan Section -->
+        <div id="scan-section" class="card" style="display: none;">
+            <h2>Scan for Approvals</h2>
+            <button id="scan-btn" class="btn btn-primary">
+                <span class="btn-icon">🔍</span>
+                Start Scanning
+            </button>
+            <div id="scan-progress" style="display: none;">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <p id="scan-status">Scanning...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="card" style="display: none;">
+            <h2>Scan Results</h2>
+            <div id="results-summary" class="summary"></div>
+            <div id="approvals-list"></div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" style="display: none;">
+            <div class="spinner"></div>
+            <p id="loading-text">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script src="static/app.js"></script>
+</body>
+</html>
