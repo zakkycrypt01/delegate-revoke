@@ -24,8 +24,12 @@ const NETWORK_CONFIGS = {
         fallbackRpc: ['https://rpc.gnosischain.com', 'https://gnosis-rpc.publicnode.com', 'https://1rpc.io/gnosis'],
         explorer: 'https://gnosisscan.io' 
     },
-    137: { 
-        name: 'Polygon', 
+    1101: { 
+        name: 'Polygon zkEVM', 
+        rpc: 'https://zkevm-rpc.com',
+        fallbackRpc: ['https://zkevm-rpc.publicnode.com', 'https://1rpc.io/zkevm'],
+        explorer: 'https://zkevm.polygonscan.com' 
+    }, 
         rpc: 'https://rpc.ankr.com/polygon',
         fallbackRpc: ['https://polygon-rpc.com', 'https://polygon-bor.publicnode.com', 'https://1rpc.io/matic'],
         explorer: 'https://polygonscan.com' 

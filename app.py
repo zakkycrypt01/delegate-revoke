@@ -17,6 +17,7 @@ NETWORK_CONFIGS = {
     '10': {'name': 'Optimism', 'rpc': 'https://rpc.ankr.com/optimism'},
     '56': {'name': 'BSC', 'rpc': 'https://rpc.ankr.com/bsc'},
     '100': {'name': 'Gnosis', 'rpc': 'https://rpc.ankr.com/gnosis'},
+    '1101': {'name': 'Polygon zkEVM', 'rpc': 'https://zkevm-rpc.com'},
     '137': {'name': 'Polygon', 'rpc': 'https://rpc.ankr.com/polygon'},
     '324': {'name': 'zkSync Era', 'rpc': 'https://mainnet.era.zksync.io'},
     '534352': {'name': 'Scroll', 'rpc': 'https://rpc.scroll.io'},
