@@ -11,6 +11,7 @@ from web3 import Web3
 from wallet_scanner import WalletScanner
 from gas_estimator import get_gas_estimator
 from csv_exporter import ApprovalCSVExporter
+from contract_analyzer import get_contract_analyzer
 
 app = Flask(__name__, static_folder='static')
 
@@ -81,6 +82,24 @@ def scan_wallet():
         # Get gas cost estimates
         gas_estimates = gas_estimator.get_cost_summary(len(approvals))
         
+        # Analyze smart contract capabilities
+        contract_analyzer = get_contract_analyzer()
+        spender_analysis = contract_analyzer.compare_spenders(approvals)
+        
+        # Add contract analysis to each approval
+        for approval in approvals:
+            spender = approval.get('spender', '')
+            protocol = approval.get('protocol_name', 'Unknown')
+            is_known = approval.get('risk_assessment', {}).get('risk_level') == 'trusted'
+            
+            capability_analysis = contract_analyzer.analyze_spender_capabilities(
+                spender, protocol, is_known
+            )
+            approval['spender_capabilities'] = capability_analysis
+            approval['mitigation_strategies'] = contract_analyzer.get_mitigation_strategies(
+                spender, protocol, approval.get('is_infinite', False)
+            )
+        
         # Return results
         return jsonify({
             'success': True,
@@ -90,7 +109,8 @@ def scan_wallet():
             'approvals': approvals,
             'total_approvals': len(approvals),
             'infinite_approvals': sum(1 for a in approvals if a.get('is_infinite', False)),
-            'gas_estimates': gas_estimates
+            'gas_estimates': gas_estimates,
+            'spender_analysis': spender_analysis
         })
         
     except Exception as e:

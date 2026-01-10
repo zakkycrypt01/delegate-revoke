@@ -412,8 +412,13 @@ class WalletScanner {
                 allowance: item.allowance.toString(),
                 symbol: item.token_symbol,
                 decimals: item.decimals,
-                isInfinite: item.is_infinite
+                isInfinite: item.is_infinite,
+                riskAssessment: item.risk_assessment || {},
+                spenderCapabilities: item.spender_capabilities || {},
+                mitigationStrategies: item.mitigation_strategies || []
             }));
+            
+            this.scanResult = result;  // Store full result for later use
             
             console.log('Processed approvals:', this.approvals);
             
@@ -693,26 +698,47 @@ class WalletScanner {
 
         let html = '<div class="approvals-table"><table><thead><tr>' +
             '<th><input type="checkbox" id="select-all-checkbox" onchange="scanner.toggleSelectAll(this)"></th>' +
-            '<th>Token</th><th>Spender</th><th>Allowance</th><th>Action</th>' +
+            '<th>Token</th><th>Spender</th><th>Allowance</th><th>Capabilities</th><th>Action</th>' +
             '</tr></thead><tbody>';
 
         this.approvals.forEach((approval, index) => {
             const allowanceDisplay = approval.isInfinite ? 
                 '<span class="badge badge-danger">UNLIMITED</span>' :
                 ethers.utils.formatUnits(approval.allowance, approval.decimals);
+            
+            // Get spender capabilities risk level
+            const capabilities = approval.spenderCapabilities || {};
+            const riskColor = {
+                'critical': '#dc3545',
+                'high': '#fd7e14',
+                'medium': '#ffc107',
+                'low': '#28a745',
+                'unknown': '#6c757d'
+            };
+            const riskLevel = capabilities.overall_risk || 'unknown';
 
             html += `
-                <tr class="${approval.isInfinite ? 'dangerous' : ''}">
-                    <td><input type="checkbox" class="approval-checkbox" data-index="${index}" onchange="scanner.updateSelectedCount()"></td>
+                <tr class="${approval.isInfinite ? 'dangerous' : ''}" onclick="scanner.toggleApprovalDetails(${index})">
+                    <td onclick="event.stopPropagation()"><input type="checkbox" class="approval-checkbox" data-index="${index}" onchange="scanner.updateSelectedCount()"></td>
                     <td>${approval.symbol}</td>
                     <td class="address-cell">
                         ${approval.spenderAddress.slice(0, 6)}...${approval.spenderAddress.slice(-4)}
                     </td>
                     <td>${allowanceDisplay}</td>
-                    <td>
+                    <td style="text-align: center;">
+                        <span class="badge" style="background-color: ${riskColor[riskLevel] || riskColor.unknown}; color: white; padding: 5px 10px; border-radius: 4px;">
+                            ${riskLevel.toUpperCase()}
+                        </span>
+                    </td>
+                    <td onclick="event.stopPropagation()">
                         <button class="btn btn-sm btn-danger" onclick="scanner.revokeApproval(${index})">
                             Revoke
                         </button>
+                    </td>
+                </tr>
+                <tr class="approval-details-row" id="details-${index}" style="display: none;">
+                    <td colspan="6" style="padding: 20px; background: var(--hover-color);">
+                        ${this.renderApprovalDetails(approval)}
                     </td>
                 </tr>
             `;
@@ -722,6 +748,68 @@ class WalletScanner {
         approvalsList.innerHTML = html;
     }
 
+    toggleApprovalDetails(index) {
+        const detailsRow = document.getElementById(`details-${index}`);
+        if (detailsRow) {
+            detailsRow.style.display = detailsRow.style.display === 'none' ? 'table-row' : 'none';
+        }
+    }
+
+    renderApprovalDetails(approval) {
+        const capabilities = approval.spenderCapabilities || {};
+        const riskAssessment = approval.riskAssessment || {};
+        const strategies = approval.mitigationStrategies || [];
+        
+        let html = '<div class="approval-details">';
+        
+        // Risk Assessment
+        html += '<div class="detail-section">';
+        html += '<h4>🎯 Risk Assessment</h4>';
+        html += `<p><strong>Risk Level:</strong> ${riskAssessment.risk_level || 'Unknown'}</p>`;
+        html += `<p><strong>Reason:</strong> ${riskAssessment.reason || 'No details available'}</p>`;
+        if (riskAssessment.recommendation) {
+            html += `<p><strong>Recommendation:</strong> ${riskAssessment.recommendation}</p>`;
+        }
+        html += '</div>';
+        
+        // Smart Contract Capabilities
+        if (capabilities && capabilities.capabilities) {
+            html += '<div class="detail-section">';
+            html += '<h4>⚙️ Contract Capabilities</h4>';
+            html += '<p><strong>What this contract can do:</strong></p>';
+            html += '<ul>';
+            
+            capabilities.capabilities.forEach(cap => {
+                const riskEmoji = {
+                    'critical': '🔴',
+                    'high': '🟠',
+                    'medium': '🟡',
+                    'low': '🟢'
+                };
+                const emoji = riskEmoji[cap.risk] || '⚪';
+                html += `<li>${emoji} <strong>${cap.function}:</strong> ${cap.description}</li>`;
+            });
+            
+            html += '</ul>';
+            html += `<p><em>${capabilities.warning || ''}</em></p>`;
+            html += '</div>';
+        }
+        
+        // Mitigation Strategies
+        if (strategies.length > 0) {
+            html += '<div class="detail-section">';
+            html += '<h4>🛡️ Mitigation Strategies</h4>';
+            html += '<ul>';
+            strategies.forEach(strategy => {
+                html += `<li>${strategy}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+        }
+        
+        html += '</div>';
+        return html;
+    }
     toggleSelectAll(checkbox) {
         const checkboxes = document.querySelectorAll('.approval-checkbox');
         checkboxes.forEach(cb => {
