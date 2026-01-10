@@ -19,6 +19,7 @@ NETWORK_CONFIGS = {
     '100': {'name': 'Gnosis', 'rpc': 'https://rpc.ankr.com/gnosis'},
     '137': {'name': 'Polygon', 'rpc': 'https://rpc.ankr.com/polygon'},
     '324': {'name': 'zkSync Era', 'rpc': 'https://mainnet.era.zksync.io'},
+    '534352': {'name': 'Scroll', 'rpc': 'https://rpc.scroll.io'},
     '8453': {'name': 'Base', 'rpc': 'https://rpc.ankr.com/base'},
     '42161': {'name': 'Arbitrum', 'rpc': 'https://rpc.ankr.com/arbitrum'},
     '42220': {'name': 'Celo', 'rpc': 'https://rpc.ankr.com/celo'},

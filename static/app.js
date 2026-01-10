@@ -65,6 +65,12 @@ const NETWORK_CONFIGS = {
         rpc: 'https://rpc.ankr.com/linea',
         fallbackRpc: ['https://rpc.linea.build', 'https://linea-rpc.publicnode.com', 'https://1rpc.io/linea'],
         explorer: 'https://lineascan.build' 
+    },
+    534352: { 
+        name: 'Scroll', 
+        rpc: 'https://rpc.scroll.io',
+        fallbackRpc: ['https://scroll-rpc.publicnode.com', 'https://1rpc.io/scroll'],
+        explorer: 'https://scrollscan.com' 
     }
 };
 
