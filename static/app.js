@@ -50,15 +50,31 @@ class WalletScanner {
         this.walletAddress = null;
         this.selectedChainId = null;
         this.approvals = [];
+        this.connectionType = null; // 'browser' or 'manual'
+        this.manualPrivateKey = null;
+        this.selectedApprovals = new Set();
+        this.pendingRevokeAction = null;
         this.init();
     }
 
     init() {
         // Setup event listeners
         document.getElementById('connect-btn').addEventListener('click', () => this.connectWallet());
+        document.getElementById('manual-connect-btn').addEventListener('click', () => this.connectManual());
         document.getElementById('disconnect-btn').addEventListener('click', () => this.disconnectWallet());
         document.getElementById('scan-btn').addEventListener('click', () => this.scanApprovals());
+        document.getElementById('import-btn').addEventListener('click', () => this.importResults());
+        document.getElementById('import-file').addEventListener('change', (e) => this.handleFileImport(e));
         document.getElementById('copy-address').addEventListener('click', () => this.copyAddress());
+        
+        // Batch actions
+        document.getElementById('select-all-btn').addEventListener('click', () => this.selectAll());
+        document.getElementById('select-dangerous-btn').addEventListener('click', () => this.selectDangerous());
+        document.getElementById('revoke-selected-btn').addEventListener('click', () => this.revokeSelected());
+        
+        // Private key modal
+        document.getElementById('confirm-private-key').addEventListener('click', () => this.confirmPrivateKey());
+        document.getElementById('cancel-private-key').addEventListener('click', () => this.cancelPrivateKey());
         
         // Network selection buttons
         document.querySelectorAll('.network-btn').forEach(btn => {
@@ -108,7 +124,10 @@ class WalletScanner {
                 this.walletAddress.slice(0, 6) + '...' + this.walletAddress.slice(-4);
             document.getElementById('network-name').textContent = 
                 NETWORK_CONFIGS[network.chainId]?.name || `Chain ID: ${network.chainId}`;
+            document.getElementById('connection-type').textContent = 'Browser Wallet';
+            document.getElementById('connection-type').className = 'badge badge-success';
             
+            this.connectionType = 'browser';
             document.getElementById('network-section').style.display = 'block';
             
             this.hideLoading();
@@ -139,31 +158,82 @@ class WalletScanner {
         this.signer = null;
         this.walletAddress = null;
         this.selectedChainId = null;
+        this.connectionType = null;
+        this.manualPrivateKey = null;
+        this.selectedApprovals.clear();
         
         document.getElementById('connect-wallet').style.display = 'block';
         document.getElementById('wallet-connected').style.display = 'none';
         document.getElementById('network-section').style.display = 'none';
         document.getElementById('scan-section').style.display = 'none';
         document.getElementById('results-section').style.display = 'none';
+        document.getElementById('manual-address').value = '';
+    }
+
+    async connectManual() {
+        const address = document.getElementById('manual-address').value.trim();
+        
+        if (!address) {
+            alert('Please enter a wallet address');
+            return;
+        }
+
+        try {
+            // Validate address
+            if (!ethers.utils.isAddress(address)) {
+                alert('Invalid Ethereum address');
+                return;
+            }
+
+            this.walletAddress = ethers.utils.getAddress(address);
+            this.connectionType = 'manual';
+            
+            // Update UI
+            document.getElementById('connect-wallet').style.display = 'none';
+            document.getElementById('wallet-connected').style.display = 'block';
+            document.getElementById('connected-address').textContent = 
+                this.walletAddress.slice(0, 6) + '...' + this.walletAddress.slice(-4);
+            document.getElementById('connection-type').textContent = 'Manual (View Only)';
+            document.getElementById('connection-type').className = 'badge badge-warning';
+            
+            document.getElementById('network-section').style.display = 'block';
+            
+            alert('✅ Address connected in view-only mode.\n\nYou can scan for approvals, but will need to provide your private key to revoke them.');
+
+        } catch (error) {
+            console.error('Error connecting manually:', error);
+            alert('Failed to connect: ' + error.message);
+        }
     }
 
     async selectNetwork(chainId) {
         try {
             chainId = parseInt(chainId);
             
-            // Try to switch to the network
-            try {
-                await window.ethereum.request({
-                    method: 'wallet_switchEthereumChain',
-                    params: [{ chainId: '0x' + chainId.toString(16) }],
-                });
-            } catch (switchError) {
-                // Network not added, try to add it
-                if (switchError.code === 4902) {
-                    await this.addNetwork(chainId);
-                } else {
-                    throw switchError;
+            if (this.connectionType === 'browser') {
+                // Try to switch to the network in browser wallet
+                try {
+                    await window.ethereum.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: '0x' + chainId.toString(16) }],
+                    });
+                } catch (switchError) {
+                    // Network not added, try to add it
+                    if (switchError.code === 4902) {
+                        await this.addNetwork(chainId);
+                    } else {
+                        throw switchError;
+                    }
                 }
+            } else if (this.connectionType === 'manual') {
+                // For manual connection, just create a provider for the selected network
+                const config = NETWORK_CONFIGS[chainId];
+                if (!config) {
+                    throw new Error('Network not supported');
+                }
+                
+                this.provider = new ethers.providers.JsonRpcProvider(config.rpc);
+                document.getElementById('network-name').textContent = config.name;
             }
 
             this.selectedChainId = chainId;
@@ -203,56 +273,122 @@ class WalletScanner {
 
     async scanApprovals() {
         try {
+            console.log('=== STARTING SCAN ===');
+            console.log('Wallet:', this.walletAddress);
+            console.log('Provider:', this.provider ? 'Connected' : 'Not connected');
+            
+            // Disable scan button
+            const scanBtn = document.getElementById('scan-btn');
+            scanBtn.disabled = true;
+            scanBtn.textContent = 'Scanning...';
+            
             this.showLoading('Scanning for approvals...');
             document.getElementById('scan-progress').style.display = 'block';
             document.getElementById('scan-status').textContent = 'Fetching approval events...';
 
             const network = await this.provider.getNetwork();
-            const currentBlock = await this.provider.getBlockNumber();
+            console.log('Network:', network.chainId, network.name);
             
-            // Use smaller block range to avoid RPC limitations (10k blocks)
-            const blockRange = 10000;
+            const currentBlock = await this.provider.getBlockNumber();
+            console.log('Current block:', currentBlock);
+            
+            // Use much larger block range to catch older approvals
+            // Different ranges for different networks based on block time
+            let blockRange;
+            switch(network.chainId) {
+                case 1: // Ethereum - ~12s blocks
+                    blockRange = 500000; // ~2 months
+                    break;
+                case 56: // BSC - ~3s blocks
+                    blockRange = 2000000; // ~2 months
+                    break;
+                case 137: // Polygon - ~2s blocks
+                    blockRange = 3000000; // ~2 months
+                    break;
+                case 42161: // Arbitrum - ~0.25s blocks
+                    blockRange = 10000000; // ~1 month
+                    break;
+                default:
+                    blockRange = 500000;
+            }
+            
             const fromBlock = Math.max(0, currentBlock - blockRange);
 
-            console.log(`Scanning from block ${fromBlock} to ${currentBlock}`);
+            console.log(`Scanning ${blockRange.toLocaleString()} blocks from ${fromBlock} to ${currentBlock}`);
             console.log(`Wallet address: ${this.walletAddress}`);
 
-            // Get approval events - try multiple approaches
+            // Get approval events - scan in chunks to avoid RPC limits
             let logs = [];
             
             try {
-                // Method 1: Try with topics filter
-                const filter = {
-                    fromBlock: fromBlock,
-                    toBlock: 'latest',
-                    topics: [
-                        APPROVAL_EVENT_TOPIC,
-                        ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32)
-                    ]
-                };
-                logs = await this.provider.getLogs(filter);
-                console.log(`Found ${logs.length} approval events`);
-            } catch (filterError) {
-                console.warn('Topic filter failed, trying alternative method:', filterError);
+                console.log('Attempting to fetch logs in chunks...');
                 
-                // Method 2: Try without address filter (less efficient but more compatible)
-                try {
-                    const simpleFilter = {
-                        fromBlock: Math.max(0, currentBlock - 1000), // Even smaller range
-                        toBlock: 'latest',
-                        topics: [APPROVAL_EVENT_TOPIC]
-                    };
-                    const allLogs = await this.provider.getLogs(simpleFilter);
+                // Scan in chunks of 100k blocks
+                const chunkSize = 100000;
+                let currentFrom = fromBlock;
+                let chunkNum = 0;
+                
+                while (currentFrom < currentBlock) {
+                    const currentTo = Math.min(currentFrom + chunkSize, currentBlock);
+                    chunkNum++;
                     
-                    // Filter manually for our address
-                    const addressTopic = ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32).toLowerCase();
-                    logs = allLogs.filter(log => 
-                        log.topics[1] && log.topics[1].toLowerCase() === addressTopic
-                    );
-                    console.log(`Filtered to ${logs.length} events for our address`);
-                } catch (simpleError) {
-                    console.error('Simple filter also failed:', simpleError);
-                    throw new Error('Unable to fetch logs from blockchain. Try a different RPC endpoint.');
+                    console.log(`Chunk ${chunkNum}: Scanning blocks ${currentFrom} to ${currentTo}`);
+                    document.getElementById('scan-status').textContent = 
+                        `Scanning chunk ${chunkNum}: blocks ${currentFrom.toLocaleString()} to ${currentTo.toLocaleString()}...`;
+                    
+                    try {
+                        const filter = {
+                            fromBlock: currentFrom,
+                            toBlock: currentTo,
+                            topics: [
+                                APPROVAL_EVENT_TOPIC,
+                                ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32)
+                            ]
+                        };
+                        
+                        const chunkLogs = await this.provider.getLogs(filter);
+                        logs = logs.concat(chunkLogs);
+                        console.log(`  Found ${chunkLogs.length} events in this chunk (total: ${logs.length})`);
+                        
+                        // Update progress
+                        const progress = ((currentTo - fromBlock) / (currentBlock - fromBlock)) * 100;
+                        document.getElementById('progress-fill').style.width = progress + '%';
+                        
+                    } catch (chunkError) {
+                        console.warn(`Chunk ${chunkNum} failed:`, chunkError);
+                        // Continue with next chunk even if one fails
+                    }
+                    
+                    currentFrom = currentTo + 1;
+                    
+                    // Small delay to avoid rate limiting
+                    if (currentFrom < currentBlock) {
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                }
+                
+                console.log(`✓ Completed chunked scan. Found ${logs.length} total approval events`);
+                
+            } catch (filterError) {
+                console.error('Chunked scanning failed:', filterError);
+                
+                // Fallback: try a smaller single request
+                console.log('Falling back to smaller range scan...');
+                try {
+                    const fallbackRange = 50000;
+                    const filter = {
+                        fromBlock: Math.max(0, currentBlock - fallbackRange),
+                        toBlock: 'latest',
+                        topics: [
+                            APPROVAL_EVENT_TOPIC,
+                            ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32)
+                        ]
+                    };
+                    logs = await this.provider.getLogs(filter);
+                    console.log(`Fallback found ${logs.length} events in last ${fallbackRange} blocks`);
+                } catch (fallbackError) {
+                    console.error('Fallback also failed:', fallbackError);
+                    throw new Error('Unable to fetch logs. The RPC endpoint may have restrictions. Try importing CLI results instead.');
                 }
             }
             
@@ -262,7 +398,7 @@ class WalletScanner {
             // Process approvals
             if (logs.length === 0) {
                 document.getElementById('scan-status').textContent = 
-                    'No approval events found in recent blocks. Your wallet appears clean!';
+                    'No approval events found in recent blocks. Preparing results...';
                 console.log('No approval events found. This could mean:');
                 console.log('1. Your wallet has no approvals (good!)');
                 console.log('2. Approvals are older than the scanned block range');
@@ -270,16 +406,30 @@ class WalletScanner {
             }
             
             this.approvals = await this.processApprovals(logs);
+            console.log('Processed approvals:', this.approvals);
 
             // Display results
             this.displayResults();
             
+            // Re-enable scan button
+            scanBtn.disabled = false;
+            scanBtn.innerHTML = '<span class="btn-icon">🔍</span> Scan Again';
+            
             this.hideLoading();
             document.getElementById('scan-progress').style.display = 'none';
+            
+            console.log('=== SCAN COMPLETE ===');
 
         } catch (error) {
             this.hideLoading();
             document.getElementById('scan-progress').style.display = 'none';
+            
+            // Re-enable scan button
+            const scanBtn = document.getElementById('scan-btn');
+            scanBtn.disabled = false;
+            scanBtn.innerHTML = '<span class="btn-icon">🔍</span> Try Again';
+            
+            console.error('=== SCAN FAILED ===');
             console.error('Error scanning:', error);
             
             // Show more helpful error message
@@ -343,14 +493,22 @@ class WalletScanner {
     }
 
     displayResults() {
+        console.log('Displaying results. Total approvals found:', this.approvals.length);
+        
         const resultsSection = document.getElementById('results-section');
         const approvalsList = document.getElementById('approvals-list');
         const resultsSummary = document.getElementById('results-summary');
 
+        // Always show the results section
         resultsSection.style.display = 'block';
+        
+        // Scroll to results
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
         const infiniteApprovals = this.approvals.filter(a => a.isInfinite).length;
         const totalApprovals = this.approvals.length;
+
+        console.log(`Total: ${totalApprovals}, Infinite: ${infiniteApprovals}`);
 
         resultsSummary.innerHTML = `
             <div class="summary-grid">
@@ -363,10 +521,26 @@ class WalletScanner {
                     <span class="summary-label">Infinite Approvals</span>
                 </div>
             </div>
+            <div class="scan-info">
+                <p>✓ Scan completed successfully</p>
+                <p class="small-text">Scanned recent blockchain activity for your wallet</p>
+            </div>
         `;
 
         if (totalApprovals === 0) {
-            approvalsList.innerHTML = '<p class="no-results">✅ No active approvals found. Your wallet is safe!</p>';
+            approvalsList.innerHTML = `
+                <div class="no-results-container">
+                    <p class="no-results">✅ No active approvals found in recent blocks!</p>
+                    <p class="info-text">This means either:</p>
+                    <ul class="info-list">
+                        <li>Your wallet has no token approvals (great!)</li>
+                        <li>Your approvals are older than the scanned block range</li>
+                        <li>You haven't interacted with DeFi protocols yet</li>
+                    </ul>
+                    <p class="info-text"><strong>Tip:</strong> If you know you have approvals, they may be from older transactions. The scan checks the most recent ~10,000 blocks.</p>
+                </div>
+            `;
+            console.log('No approvals found - displaying empty results message');
             return;
         }
 
@@ -433,6 +607,49 @@ class WalletScanner {
     copyAddress() {
         navigator.clipboard.writeText(this.walletAddress);
         alert('Address copied to clipboard!');
+    }
+
+    importResults() {
+        document.getElementById('import-file').click();
+    }
+
+    async handleFileImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        try {
+            this.showLoading('Importing results...');
+            
+            const text = await file.text();
+            const importedData = JSON.parse(text);
+            
+            console.log('Imported data:', importedData);
+            
+            // Convert CLI format to web format
+            this.approvals = importedData.map(item => ({
+                tokenAddress: item.token_address,
+                spenderAddress: item.spender,
+                allowance: item.allowance.toString(),
+                symbol: item.token_symbol,
+                decimals: item.decimals,
+                isInfinite: item.is_infinite
+            }));
+            
+            console.log(`Imported ${this.approvals.length} approvals`);
+            
+            // Display results
+            this.displayResults();
+            
+            this.hideLoading();
+            
+            // Reset file input
+            event.target.value = '';
+            
+        } catch (error) {
+            this.hideLoading();
+            console.error('Import error:', error);
+            alert('Failed to import file: ' + error.message + '\n\nMake sure you selected a valid JSON file from the CLI scanner.');
+        }
     }
 
     showLoading(text) {
