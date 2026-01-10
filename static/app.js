@@ -14,20 +14,36 @@ const NETWORK_CONFIGS = {
     },
     56: { 
         name: 'BSC', 
-        rpc: 'https://bsc-dataseed1.binance.org/',
-        fallbackRpc: ['https://bsc-dataseed2.binance.org/', 'https://rpc.ankr.com/bsc'],
+        rpc: 'https://rpc.ankr.com/bsc',
+        fallbackRpc: ['https://bsc-dataseed1.binance.org/', 'https://bsc-dataseed2.binance.org/', 'https://bsc-rpc.publicnode.com'],
         explorer: 'https://bscscan.com' 
     },
     100: { 
         name: 'Gnosis', 
-        rpc: 'https://rpc.gnosischain.com',
-        fallbackRpc: ['https://gnosis-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/gnosis',
+        fallbackRpc: ['https://rpc.gnosischain.com', 'https://gnosis-rpc.publicnode.com', 'https://1rpc.io/gnosis'],
         explorer: 'https://gnosisscan.io' 
     },
-    137: { 
-        name: 'Polygon', 
-        rpc: 'https://polygon-rpc.com',
-        fallbackRpc: ['https://rpc.ankr.com/polygon', 'https://polygon-bor.publicnode.com'],
+    1101: { 
+        name: 'Polygon zkEVM', 
+        rpc: 'https://zkevm-rpc.com',
+        fallbackRpc: ['https://zkevm-rpc.publicnode.com', 'https://1rpc.io/zkevm'],
+        explorer: 'https://zkevm.polygonscan.com' 
+    },
+    5000: { 
+        name: 'Mantle', 
+        rpc: 'https://rpc.mantle.xyz',
+        fallbackRpc: ['https://mantle-rpc.publicnode.com', 'https://1rpc.io/mantle'],
+        explorer: 'https://explorer.mantle.xyz' 
+    },
+    81457: { 
+        name: 'Blast', 
+        rpc: 'https://rpc.blast.io',
+        fallbackRpc: ['https://blast-rpc.publicnode.com', 'https://1rpc.io/blast'],
+        explorer: 'https://blastscan.io' 
+    }, 
+        rpc: 'https://rpc.ankr.com/polygon',
+        fallbackRpc: ['https://polygon-rpc.com', 'https://polygon-bor.publicnode.com', 'https://1rpc.io/matic'],
         explorer: 'https://polygonscan.com' 
     },
     324: { 
@@ -35,6 +51,12 @@ const NETWORK_CONFIGS = {
         rpc: 'https://mainnet.era.zksync.io',
         fallbackRpc: ['https://zksync-rpc.publicnode.com', 'https://1rpc.io/zksync'],
         explorer: 'https://explorer.zksync.io' 
+    },
+    280: { 
+        name: 'zkSync Lite', 
+        rpc: 'https://mainnet-api.zksync.io',
+        fallbackRpc: ['https://zksync2-mainnet.zeta.web3api.com'],
+        explorer: 'https://zkscan.io' 
     },
     8453: { 
         name: 'Base', 
@@ -44,27 +66,33 @@ const NETWORK_CONFIGS = {
     },
     42161: { 
         name: 'Arbitrum', 
-        rpc: 'https://arb1.arbitrum.io/rpc',
-        fallbackRpc: ['https://rpc.ankr.com/arbitrum'],
+        rpc: 'https://rpc.ankr.com/arbitrum',
+        fallbackRpc: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-rpc.publicnode.com', 'https://1rpc.io/arb'],
         explorer: 'https://arbiscan.io' 
     },
     42220: { 
         name: 'Celo', 
-        rpc: 'https://forno.celo.org',
-        fallbackRpc: ['https://celo-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/celo',
+        fallbackRpc: ['https://forno.celo.org', 'https://celo-rpc.publicnode.com', 'https://1rpc.io/celo'],
         explorer: 'https://celoscan.io' 
     },
     43114: { 
         name: 'Avalanche', 
-        rpc: 'https://api.avax.network/ext/bc/C/rpc',
-        fallbackRpc: ['https://rpc.ankr.com/avalanche'],
+        rpc: 'https://rpc.ankr.com/avalanche',
+        fallbackRpc: ['https://api.avax.network/ext/bc/C/rpc', 'https://avalanche-rpc.publicnode.com', 'https://1rpc.io/avax/c'],
         explorer: 'https://snowtrace.io' 
     },
     59144: { 
         name: 'Linea', 
-        rpc: 'https://rpc.linea.build',
-        fallbackRpc: ['https://linea-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/linea',
+        fallbackRpc: ['https://rpc.linea.build', 'https://linea-rpc.publicnode.com', 'https://1rpc.io/linea'],
         explorer: 'https://lineascan.build' 
+    },
+    534352: { 
+        name: 'Scroll', 
+        rpc: 'https://rpc.scroll.io',
+        fallbackRpc: ['https://scroll-rpc.publicnode.com', 'https://1rpc.io/scroll'],
+        explorer: 'https://scrollscan.com' 
     }
 };
 

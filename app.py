@@ -15,15 +15,20 @@ app = Flask(__name__, static_folder='static')
 NETWORK_CONFIGS = {
     '1': {'name': 'Ethereum', 'rpc': 'https://rpc.ankr.com/eth'},
     '10': {'name': 'Optimism', 'rpc': 'https://rpc.ankr.com/optimism'},
-    '56': {'name': 'BSC', 'rpc': 'https://bsc-dataseed1.binance.org/'},
-    '100': {'name': 'Gnosis', 'rpc': 'https://rpc.gnosischain.com'},
-    '137': {'name': 'Polygon', 'rpc': 'https://polygon-rpc.com'},
+    '56': {'name': 'BSC', 'rpc': 'https://rpc.ankr.com/bsc'},
+    '100': {'name': 'Gnosis', 'rpc': 'https://rpc.ankr.com/gnosis'},
+    '1101': {'name': 'Polygon zkEVM', 'rpc': 'https://zkevm-rpc.com'},
+    '5000': {'name': 'Mantle', 'rpc': 'https://rpc.mantle.xyz'},
+    '81457': {'name': 'Blast', 'rpc': 'https://rpc.blast.io'},
+    '137': {'name': 'Polygon', 'rpc': 'https://rpc.ankr.com/polygon'},
     '324': {'name': 'zkSync Era', 'rpc': 'https://mainnet.era.zksync.io'},
+    '280': {'name': 'zkSync Lite', 'rpc': 'https://mainnet-api.zksync.io'},
+    '534352': {'name': 'Scroll', 'rpc': 'https://rpc.scroll.io'},
     '8453': {'name': 'Base', 'rpc': 'https://rpc.ankr.com/base'},
-    '42161': {'name': 'Arbitrum', 'rpc': 'https://arb1.arbitrum.io/rpc'},
-    '42220': {'name': 'Celo', 'rpc': 'https://forno.celo.org'},
-    '43114': {'name': 'Avalanche', 'rpc': 'https://api.avax.network/ext/bc/C/rpc'},
-    '59144': {'name': 'Linea', 'rpc': 'https://rpc.linea.build'}
+    '42161': {'name': 'Arbitrum', 'rpc': 'https://rpc.ankr.com/arbitrum'},
+    '42220': {'name': 'Celo', 'rpc': 'https://rpc.ankr.com/celo'},
+    '43114': {'name': 'Avalanche', 'rpc': 'https://rpc.ankr.com/avalanche'},
+    '59144': {'name': 'Linea', 'rpc': 'https://rpc.ankr.com/linea'}
 }
 
 @app.route('/')
