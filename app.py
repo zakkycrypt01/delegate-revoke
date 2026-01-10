@@ -7,7 +7,9 @@ Serves the web interface for wallet connection
 from flask import Flask, send_from_directory, jsonify, request
 import os
 import sys
+from web3 import Web3
 from wallet_scanner import WalletScanner
+from gas_estimator import get_gas_estimator
 
 app = Flask(__name__, static_folder='static')
 
@@ -68,8 +70,15 @@ def scan_wallet():
         # Initialize scanner
         scanner = WalletScanner(rpc_url, wallet_address)
         
+        # Get gas estimator
+        w3 = Web3(Web3.HTTPProvider(rpc_url))
+        gas_estimator = get_gas_estimator(w3, chain_id)
+        
         # Scan wallet
         approvals = scanner.scan_wallet(from_block=from_block)
+        
+        # Get gas cost estimates
+        gas_estimates = gas_estimator.get_cost_summary(len(approvals))
         
         # Return results
         return jsonify({
@@ -79,7 +88,8 @@ def scan_wallet():
             'chain_name': network_config['name'],
             'approvals': approvals,
             'total_approvals': len(approvals),
-            'infinite_approvals': sum(1 for a in approvals if a.get('is_infinite', False))
+            'infinite_approvals': sum(1 for a in approvals if a.get('is_infinite', False)),
+            'gas_estimates': gas_estimates
         })
         
     except Exception as e:
