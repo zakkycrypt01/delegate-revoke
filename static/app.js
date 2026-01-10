@@ -35,6 +35,12 @@ const NETWORK_CONFIGS = {
         rpc: 'https://rpc.mantle.xyz',
         fallbackRpc: ['https://mantle-rpc.publicnode.com', 'https://1rpc.io/mantle'],
         explorer: 'https://explorer.mantle.xyz' 
+    },
+    81457: { 
+        name: 'Blast', 
+        rpc: 'https://rpc.blast.io',
+        fallbackRpc: ['https://blast-rpc.publicnode.com', 'https://1rpc.io/blast'],
+        explorer: 'https://blastscan.io' 
     }, 
         rpc: 'https://rpc.ankr.com/polygon',
         fallbackRpc: ['https://polygon-rpc.com', 'https://polygon-bor.publicnode.com', 'https://1rpc.io/matic'],
