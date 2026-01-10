@@ -153,6 +153,11 @@ class WalletScanner {
 
         // Check if already connected
         this.checkConnection();
+
+        // Setup notification button
+        document.getElementById('notification-btn').addEventListener('click', () => {
+            this.toggleNotificationsPanel();
+        });
     }
     
     toggleDarkMode() {
@@ -424,6 +429,9 @@ class WalletScanner {
             
             // Display results
             this.displayResults();
+            
+            // Load and display notifications
+            this.loadNotifications();
             
             // Re-enable scan button
             scanBtn.disabled = false;
@@ -1093,6 +1101,90 @@ class WalletScanner {
             this.hideLoading();
             console.error('Import error:', error);
             alert('Failed to import file: ' + error.message + '\n\nMake sure you selected a valid JSON file from the CLI scanner.');
+        }
+    }
+
+    async loadNotifications() {
+        if (!this.walletAddress) return;
+        
+        try {
+            const response = await fetch(`/api/notifications/${this.walletAddress}`);
+            if (!response.ok) return;
+            
+            const data = await response.json();
+            const notifications = data.notifications || [];
+            
+            this.displayNotifications(notifications);
+            
+            // Update notification badge
+            const badge = document.getElementById('notification-badge');
+            if (notifications.length > 0) {
+                badge.textContent = notifications.length;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Error loading notifications:', error);
+        }
+    }
+
+    displayNotifications(notifications) {
+        const notificationsList = document.getElementById('notifications-list');
+        
+        if (notifications.length === 0) {
+            notificationsList.innerHTML = '<p style="padding: 15px; text-align: center; color: var(--text-color);">No new notifications</p>';
+            return;
+        }
+        
+        let html = '';
+        notifications.forEach(notif => {
+            const severityEmoji = {
+                'critical': '🔴',
+                'high': '🟠',
+                'medium': '🟡',
+                'low': '🟢'
+            };
+            const emoji = severityEmoji[notif.severity] || '⚪';
+            
+            html += `
+                <div style="padding: 12px; border-bottom: 1px solid var(--border-color); display: flex; gap: 10px; cursor: pointer; hover: background var(--hover-color);">
+                    <span style="font-size: 20px; flex-shrink: 0;">${emoji}</span>
+                    <div style="flex: 1;">
+                        <p style="margin: 0 0 5px 0; font-weight: 600; color: var(--text-color);">${notif.title}</p>
+                        <p style="margin: 0; font-size: 0.9em; color: var(--secondary-text);">${notif.message}</p>
+                        <p style="margin: 5px 0 0 0; font-size: 0.8em; color: var(--secondary-text);">${new Date(notif.created_at).toLocaleString()}</p>
+                    </div>
+                    <button onclick="scanner.dismissNotification(${notif.id})" style="background: none; border: none; cursor: pointer; font-size: 16px; color: var(--secondary-text);">✕</button>
+                </div>
+            `;
+        });
+        
+        notificationsList.innerHTML = html;
+    }
+
+    async dismissNotification(notificationId) {
+        try {
+            const response = await fetch(`/api/notifications/${notificationId}/dismiss`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            
+            if (response.ok) {
+                this.loadNotifications();  // Reload notifications
+            }
+        } catch (error) {
+            console.error('Error dismissing notification:', error);
+        }
+    }
+
+    toggleNotificationsPanel() {
+        const panel = document.getElementById('notifications-panel');
+        if (panel.style.display === 'none') {
+            panel.style.display = 'block';
+            this.loadNotifications();
+        } else {
+            panel.style.display = 'none';
         }
     }
 

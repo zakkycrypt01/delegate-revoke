@@ -12,6 +12,7 @@ from wallet_scanner import WalletScanner
 from gas_estimator import get_gas_estimator
 from csv_exporter import ApprovalCSVExporter
 from contract_analyzer import get_contract_analyzer
+from notification_system import get_notification_system
 
 app = Flask(__name__, static_folder='static')
 
@@ -76,6 +77,9 @@ def scan_wallet():
         w3 = Web3(Web3.HTTPProvider(rpc_url))
         gas_estimator = get_gas_estimator(w3, chain_id)
         
+        # Initialize notification system
+        notification_system = get_notification_system()
+        
         # Scan wallet
         approvals = scanner.scan_wallet(from_block=from_block)
         
@@ -85,6 +89,14 @@ def scan_wallet():
         # Analyze smart contract capabilities
         contract_analyzer = get_contract_analyzer()
         spender_analysis = contract_analyzer.compare_spenders(approvals)
+        
+        # Track approvals and get notifications
+        all_notifications = []
+        for approval in approvals:
+            tracking_result = notification_system.track_approval(
+                wallet_address, chain_id, approval
+            )
+            all_notifications.extend(tracking_result.get('notifications', []))
         
         # Add contract analysis to each approval
         for approval in approvals:
@@ -100,6 +112,9 @@ def scan_wallet():
                 spender, protocol, approval.get('is_infinite', False)
             )
         
+        # Get approval statistics
+        stats = notification_system.get_statistics(wallet_address)
+        
         # Return results
         return jsonify({
             'success': True,
@@ -110,7 +125,9 @@ def scan_wallet():
             'total_approvals': len(approvals),
             'infinite_approvals': sum(1 for a in approvals if a.get('is_infinite', False)),
             'gas_estimates': gas_estimates,
-            'spender_analysis': spender_analysis
+            'spender_analysis': spender_analysis,
+            'notifications': all_notifications,
+            'statistics': stats
         })
         
     except Exception as e:
@@ -147,6 +164,77 @@ def export_approvals_csv():
         
     except Exception as e:
         print(f"Error exporting CSV: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/notifications/<wallet_address>', methods=['GET'])
+def get_notifications(wallet_address):
+    """Get pending notifications for a wallet"""
+    try:
+        notification_system = get_notification_system()
+        notifications = notification_system.get_pending_notifications(wallet_address)
+        
+        return jsonify({
+            'success': True,
+            'wallet_address': wallet_address,
+            'notifications': notifications,
+            'total': len(notifications)
+        })
+    except Exception as e:
+        print(f"Error fetching notifications: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/notifications/<int:notification_id>/read', methods=['POST'])
+def mark_notification_read(notification_id):
+    """Mark a notification as read"""
+    try:
+        notification_system = get_notification_system()
+        notification_system.mark_notification_read(notification_id)
+        
+        return jsonify({
+            'success': True,
+            'notification_id': notification_id,
+            'status': 'read'
+        })
+    except Exception as e:
+        print(f"Error updating notification: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/notifications/<int:notification_id>/dismiss', methods=['POST'])
+def dismiss_notification(notification_id):
+    """Dismiss a notification"""
+    try:
+        notification_system = get_notification_system()
+        notification_system.dismiss_notification(notification_id)
+        
+        return jsonify({
+            'success': True,
+            'notification_id': notification_id,
+            'status': 'dismissed'
+        })
+    except Exception as e:
+        print(f"Error dismissing notification: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/approval-history/<wallet_address>', methods=['GET'])
+def get_approval_history(wallet_address):
+    """Get approval history for a wallet"""
+    try:
+        chain_id = request.args.get('chain_id')
+        notification_system = get_notification_system()
+        
+        history = notification_system.get_approval_history(wallet_address, chain_id)
+        suspicious = notification_system.get_suspicious_approvals(wallet_address)
+        
+        return jsonify({
+            'success': True,
+            'wallet_address': wallet_address,
+            'history': history,
+            'suspicious_approvals': suspicious,
+            'total_tracked': len(history),
+            'suspicious_count': len(suspicious)
+        })
+    except Exception as e:
+        print(f"Error fetching approval history: {e}", file=sys.stderr)
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':

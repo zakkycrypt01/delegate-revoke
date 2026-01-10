@@ -14,11 +14,28 @@
                     <h1>🔐 Wallet Security Scanner</h1>
                     <p class="subtitle">Scan and revoke dangerous token approvals</p>
                 </div>
-                <button id="theme-toggle" class="btn btn-sm" style="background: transparent; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;">
-                    🌙
-                </button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="notification-btn" class="btn btn-sm" title="View notifications" style="background: transparent; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; position: relative;">
+                        🔔
+                        <span id="notification-badge" style="display: none; position: absolute; top: -5px; right: -5px; background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center;"></span>
+                    </button>
+                    <button id="theme-toggle" class="btn btn-sm" style="background: transparent; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;">
+                        🌙
+                    </button>
+                </div>
             </div>
         </header>
+
+        <!-- Notifications Panel -->
+        <div id="notifications-panel" style="display: none; position: fixed; top: 80px; right: 20px; width: 400px; max-height: 500px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; overflow-y: auto;">
+            <div style="padding: 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card-bg);">
+                <h3 style="margin: 0;">Notifications</h3>
+                <button onclick="document.getElementById('notifications-panel').style.display='none'" style="background: none; border: none; cursor: pointer; font-size: 20px;">✕</button>
+            </div>
+            <div id="notifications-list" style="padding: 10px;">
+                <!-- Notifications will be inserted here -->
+            </div>
+        </div>
 
         <!-- Wallet Connection Section -->
         <div id="wallet-section" class="card">
