@@ -15,7 +15,7 @@ app = Flask(__name__, static_folder='static')
 NETWORK_CONFIGS = {
     '1': {'name': 'Ethereum', 'rpc': 'https://rpc.ankr.com/eth'},
     '10': {'name': 'Optimism', 'rpc': 'https://rpc.ankr.com/optimism'},
-    '56': {'name': 'BSC', 'rpc': 'https://bsc-dataseed1.binance.org/'},
+    '56': {'name': 'BSC', 'rpc': 'https://rpc.ankr.com/bsc'},
     '100': {'name': 'Gnosis', 'rpc': 'https://rpc.ankr.com/gnosis'},
     '137': {'name': 'Polygon', 'rpc': 'https://polygon-rpc.com'},
     '324': {'name': 'zkSync Era', 'rpc': 'https://mainnet.era.zksync.io'},

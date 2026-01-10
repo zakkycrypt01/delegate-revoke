@@ -14,8 +14,8 @@ const NETWORK_CONFIGS = {
     },
     56: { 
         name: 'BSC', 
-        rpc: 'https://bsc-dataseed1.binance.org/',
-        fallbackRpc: ['https://bsc-dataseed2.binance.org/', 'https://rpc.ankr.com/bsc'],
+        rpc: 'https://rpc.ankr.com/bsc',
+        fallbackRpc: ['https://bsc-dataseed1.binance.org/', 'https://bsc-dataseed2.binance.org/', 'https://bsc-rpc.publicnode.com'],
         explorer: 'https://bscscan.com' 
     },
     100: { 
