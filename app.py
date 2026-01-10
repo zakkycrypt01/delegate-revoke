@@ -4,10 +4,21 @@ Flask Web Server for Wallet Security Scanner
 Serves the web interface for wallet connection
 """
 
-from flask import Flask, send_from_directory, jsonify
+from flask import Flask, send_from_directory, jsonify, request
 import os
+import sys
+from wallet_scanner import WalletScanner
 
 app = Flask(__name__, static_folder='static')
+
+# Network configurations
+NETWORK_CONFIGS = {
+    '1': {'name': 'Ethereum', 'rpc': 'https://rpc.ankr.com/eth'},
+    '56': {'name': 'BSC', 'rpc': 'https://bsc-dataseed1.binance.org/'},
+    '137': {'name': 'Polygon', 'rpc': 'https://polygon-rpc.com'},
+    '42161': {'name': 'Arbitrum', 'rpc': 'https://arb1.arbitrum.io/rpc'},
+    '43114': {'name': 'Avalanche', 'rpc': 'https://api.avax.network/ext/bc/C/rpc'}
+}
 
 @app.route('/')
 def index():
@@ -23,6 +34,46 @@ def serve_static(path):
 def health():
     """Health check endpoint"""
     return jsonify({'status': 'ok'})
+
+@app.route('/api/scan', methods=['POST'])
+def scan_wallet():
+    """Scan wallet for dangerous approvals"""
+    try:
+        data = request.get_json()
+        wallet_address = data.get('wallet_address')
+        chain_id = str(data.get('chain_id', '1'))
+        from_block = data.get('from_block', 0)
+        
+        if not wallet_address:
+            return jsonify({'error': 'Wallet address is required'}), 400
+        
+        # Get RPC URL for the chain
+        network_config = NETWORK_CONFIGS.get(chain_id)
+        if not network_config:
+            return jsonify({'error': f'Unsupported chain ID: {chain_id}'}), 400
+        
+        rpc_url = network_config['rpc']
+        
+        # Initialize scanner
+        scanner = WalletScanner(rpc_url, wallet_address)
+        
+        # Scan wallet
+        approvals = scanner.scan_wallet(from_block=from_block)
+        
+        # Return results
+        return jsonify({
+            'success': True,
+            'wallet_address': wallet_address,
+            'chain_id': chain_id,
+            'chain_name': network_config['name'],
+            'approvals': approvals,
+            'total_approvals': len(approvals),
+            'infinite_approvals': sum(1 for a in approvals if a.get('is_infinite', False))
+        })
+        
+    except Exception as e:
+        print(f"Error scanning wallet: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
     print("🚀 Starting Wallet Security Scanner Web Interface...")

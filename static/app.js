@@ -284,10 +284,60 @@ class WalletScanner {
             
             this.showLoading('Scanning for approvals...');
             document.getElementById('scan-progress').style.display = 'block';
-            document.getElementById('scan-status').textContent = 'Fetching approval events...';
+            document.getElementById('scan-status').textContent = 'Sending request to backend...';
 
             const network = await this.provider.getNetwork();
             console.log('Network:', network.chainId, network.name);
+            
+            // Call backend API to scan wallet
+            document.getElementById('scan-status').textContent = 'Backend is scanning blockchain...';
+            const response = await fetch('/api/scan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    wallet_address: this.walletAddress,
+                    chain_id: network.chainId,
+                    from_block: 0
+                })
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Scan failed');
+            }
+            
+            const result = await response.json();
+            console.log('Backend scan result:', result);
+            
+            // Convert backend response to frontend format
+            this.approvals = result.approvals.map(item => ({
+                tokenAddress: item.token_address,
+                spenderAddress: item.spender,
+                allowance: item.allowance.toString(),
+                symbol: item.token_symbol,
+                decimals: item.decimals,
+                isInfinite: item.is_infinite
+            }));
+            
+            console.log('Processed approvals:', this.approvals);
+            
+            // Display results
+            this.displayResults();
+            
+            // Re-enable scan button
+            scanBtn.disabled = false;
+            scanBtn.innerHTML = '<span class="btn-icon">🔍</span> Scan Again';
+            
+            this.hideLoading();
+            document.getElementById('scan-progress').style.display = 'none';
+            
+            console.log('=== SCAN COMPLETE ===');
+            return;
+            
+            // OLD CLIENT-SIDE SCANNING CODE BELOW (kept as fallback)
+            // ==========================================================
             
             const currentBlock = await this.provider.getBlockNumber();
             console.log('Current block:', currentBlock);
