@@ -97,6 +97,38 @@ def scan_wallet():
         print(f"Error scanning wallet: {e}", file=sys.stderr)
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/export-csv', methods=['POST'])
+def export_approvals_csv():
+    """Export approval data to CSV"""
+    try:
+        data = request.get_json()
+        approvals = data.get('approvals', [])
+        wallet_address = data.get('wallet_address', '')
+        chain_name = data.get('chain_name', 'Unknown')
+        gas_estimates = data.get('gas_estimates', {})
+        report_type = data.get('report_type', 'detailed')  # 'detailed' or 'summary'
+        
+        if report_type == 'summary':
+            csv_content = ApprovalCSVExporter.generate_summary_csv(
+                approvals, wallet_address, chain_name, gas_estimates
+            )
+        else:
+            csv_content = ApprovalCSVExporter.generate_csv(
+                approvals, wallet_address, chain_name
+            )
+        
+        filename = ApprovalCSVExporter.get_filename(wallet_address, chain_name, report_type)
+        
+        return Response(
+            csv_content,
+            mimetype='text/csv',
+            headers={'Content-Disposition': f'attachment; filename={filename}'}
+        )
+        
+    except Exception as e:
+        print(f"Error exporting CSV: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
 if __name__ == '__main__':
     print("🚀 Starting Wallet Security Scanner Web Interface...")
     print("📡 Server running at: http://localhost:5000")
