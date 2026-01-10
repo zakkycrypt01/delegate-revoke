@@ -6,16 +6,23 @@ echo "🔐 Wallet Security Scanner - Quick Start"
 echo "========================================"
 echo ""
 
-# Check if Python is installed
-if ! command -v python3 &> /dev/null; then
+# Determine the correct Python executable
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [ -f "$SCRIPT_DIR/.venv/bin/python" ]; then
+    PYTHON="$SCRIPT_DIR/.venv/bin/python"
+elif command -v python3 &> /dev/null; then
+    PYTHON="python3"
+else
     echo "❌ Python 3 is not installed. Please install Python 3.7 or higher."
     exit 1
 fi
 
 # Check if dependencies are installed
-if ! python3 -c "import web3" &> /dev/null; then
-    echo "📦 Installing dependencies..."
-    pip3 install -r requirements.txt
+if ! $PYTHON -c "import web3" &> /dev/null; then
+    echo "❌ Dependencies not installed. Please run:"
+    echo "   python3 -m pip install -r requirements.txt"
+    exit 1
 fi
 
 # Get wallet address
@@ -70,7 +77,7 @@ echo "🔍 Scanning $CHAIN_NAME for wallet: $WALLET_ADDRESS"
 echo ""
 
 # Run the scanner
-python3 wallet_scanner.py "$WALLET_ADDRESS" \
+$PYTHON wallet_scanner.py "$WALLET_ADDRESS" \
     --rpc "$RPC_URL" \
     --chain "$CHAIN_NAME" \
     --output "scan_results_${CHAIN_NAME}.json"
@@ -86,12 +93,12 @@ if [ $SCAN_EXIT_CODE -eq 1 ]; then
     if [ "$REVOKE_CHOICE" = "y" ]; then
         echo ""
         echo "🔧 Starting revocation process..."
-        python3 revoke_approvals.py \
+        $PYTHON revoke_approvals.py \
             --rpc "$RPC_URL" \
             --input "scan_results_${CHAIN_NAME}.json"
     else
         echo "ℹ️  You can revoke later using:"
-        echo "   python3 revoke_approvals.py --rpc $RPC_URL --input scan_results_${CHAIN_NAME}.json"
+        echo "   $PYTHON revoke_approvals.py --rpc $RPC_URL --input scan_results_${CHAIN_NAME}.json"
     fi
 else
     echo "✅ No active approvals found. Your wallet is safe on $CHAIN_NAME!"
