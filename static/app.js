@@ -56,8 +56,8 @@ const NETWORK_CONFIGS = {
     },
     43114: { 
         name: 'Avalanche', 
-        rpc: 'https://api.avax.network/ext/bc/C/rpc',
-        fallbackRpc: ['https://rpc.ankr.com/avalanche'],
+        rpc: 'https://rpc.ankr.com/avalanche',
+        fallbackRpc: ['https://api.avax.network/ext/bc/C/rpc', 'https://avalanche-rpc.publicnode.com', 'https://1rpc.io/avax/c'],
         explorer: 'https://snowtrace.io' 
     },
     59144: { 
