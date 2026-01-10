@@ -17,12 +17,29 @@
         <div id="wallet-section" class="card">
             <div id="connect-wallet">
                 <h2>Connect Your Wallet</h2>
-                <p class="info-text">Connect your wallet to scan for dangerous approvals. Your private keys never leave your browser.</p>
-                <button id="connect-btn" class="btn btn-primary">
-                    <span class="btn-icon">🔌</span>
-                    Connect Wallet
-                </button>
-                <p class="supported-wallets">Supports MetaMask, WalletConnect, Coinbase Wallet</p>
+                <p class="info-text">Choose how you want to connect:</p>
+                
+                <div class="connection-methods">
+                    <div class="method-card">
+                        <h3>🔌 Browser Wallet (Recommended)</h3>
+                        <p class="small-text">Most secure - private keys never exposed</p>
+                        <button id="connect-btn" class="btn btn-primary">
+                            Connect Wallet
+                        </button>
+                        <p class="supported-wallets">MetaMask, WalletConnect, Coinbase</p>
+                    </div>
+                    
+                    <div class="divider-vertical">OR</div>
+                    
+                    <div class="method-card">
+                        <h3>📝 Manual Address (View Only)</h3>
+                        <p class="small-text">Scan any wallet - requires private key to revoke</p>
+                        <input type="text" id="manual-address" class="input-field" placeholder="0x..." />
+                        <button id="manual-connect-btn" class="btn btn-secondary">
+                            Use This Address
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div id="wallet-connected" style="display: none;">
@@ -31,6 +48,7 @@
                         <span class="label">Connected Wallet:</span>
                         <span id="connected-address" class="address"></span>
                         <button id="copy-address" class="btn-icon-small" title="Copy address">📋</button>
+                        <span id="connection-type" class="badge badge-info"></span>
                     </div>
                     <div class="wallet-network">
                         <span class="label">Network:</span>
@@ -71,11 +89,26 @@
         <!-- Scan Section -->
         <div id="scan-section" class="card" style="display: none;">
             <h2>Scan for Approvals</h2>
-            <p class="info-text">Scanning will check the last ~10,000 blocks for token approvals. Open browser console (F12) to see detailed progress.</p>
-            <button id="scan-btn" class="btn btn-primary">
-                <span class="btn-icon">🔍</span>
-                Start Scanning
-            </button>
+            <p class="info-text">Choose how to scan your wallet for approvals:</p>
+            
+            <div class="scan-options">
+                <button id="scan-btn" class="btn btn-primary">
+                    <span class="btn-icon">🔍</span>
+                    Scan Blockchain
+                </button>
+                
+                <div class="divider">OR</div>
+                
+                <div class="import-section">
+                    <p class="info-text">Import results from CLI scanner:</p>
+                    <input type="file" id="import-file" accept=".json" style="display: none;">
+                    <button id="import-btn" class="btn btn-secondary">
+                        <span class="btn-icon">📁</span>
+                        Import JSON File
+                    </button>
+                </div>
+            </div>
+            
             <div id="scan-progress" style="display: none;">
                 <div class="progress-bar">
                     <div id="progress-fill" class="progress-fill"></div>
@@ -88,7 +121,31 @@
         <div id="results-section" class="card" style="display: none;">
             <h2>Scan Results</h2>
             <div id="results-summary" class="summary"></div>
+            
+            <div id="batch-actions" style="display: none;">
+                <div class="batch-controls">
+                    <button id="select-all-btn" class="btn btn-sm btn-secondary">Select All</button>
+                    <button id="select-dangerous-btn" class="btn btn-sm btn-secondary">Select Infinite Only</button>
+                    <button id="revoke-selected-btn" class="btn btn-sm btn-danger" disabled>
+                        Revoke Selected (<span id="selected-count">0</span>)
+                    </button>
+                </div>
+            </div>
+            
             <div id="approvals-list"></div>
+            
+            <!-- Private Key Modal -->
+            <div id="private-key-modal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <h3>🔐 Private Key Required</h3>
+                    <p class="warning-text">⚠️ Your private key is needed to sign revoke transactions. It will NOT be stored or sent anywhere.</p>
+                    <input type="password" id="private-key-input" class="input-field" placeholder="Enter your private key (0x...)" />
+                    <div class="modal-actions">
+                        <button id="confirm-private-key" class="btn btn-primary">Continue</button>
+                        <button id="cancel-private-key" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Loading Overlay -->
