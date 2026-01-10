@@ -29,6 +29,12 @@ const NETWORK_CONFIGS = {
         rpc: 'https://zkevm-rpc.com',
         fallbackRpc: ['https://zkevm-rpc.publicnode.com', 'https://1rpc.io/zkevm'],
         explorer: 'https://zkevm.polygonscan.com' 
+    },
+    5000: { 
+        name: 'Mantle', 
+        rpc: 'https://rpc.mantle.xyz',
+        fallbackRpc: ['https://mantle-rpc.publicnode.com', 'https://1rpc.io/mantle'],
+        explorer: 'https://explorer.mantle.xyz' 
     }, 
         rpc: 'https://rpc.ankr.com/polygon',
         fallbackRpc: ['https://polygon-rpc.com', 'https://polygon-bor.publicnode.com', 'https://1rpc.io/matic'],
