@@ -22,6 +22,7 @@ NETWORK_CONFIGS = {
     '81457': {'name': 'Blast', 'rpc': 'https://rpc.blast.io'},
     '137': {'name': 'Polygon', 'rpc': 'https://rpc.ankr.com/polygon'},
     '324': {'name': 'zkSync Era', 'rpc': 'https://mainnet.era.zksync.io'},
+    '280': {'name': 'zkSync Lite', 'rpc': 'https://mainnet-api.zksync.io'},
     '534352': {'name': 'Scroll', 'rpc': 'https://rpc.scroll.io'},
     '8453': {'name': 'Base', 'rpc': 'https://rpc.ankr.com/base'},
     '42161': {'name': 'Arbitrum', 'rpc': 'https://rpc.ankr.com/arbitrum'},

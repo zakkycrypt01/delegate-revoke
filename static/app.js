@@ -52,6 +52,12 @@ const NETWORK_CONFIGS = {
         fallbackRpc: ['https://zksync-rpc.publicnode.com', 'https://1rpc.io/zksync'],
         explorer: 'https://explorer.zksync.io' 
     },
+    280: { 
+        name: 'zkSync Lite', 
+        rpc: 'https://mainnet-api.zksync.io',
+        fallbackRpc: ['https://zksync2-mainnet.zeta.web3api.com'],
+        explorer: 'https://zkscan.io' 
+    },
     8453: { 
         name: 'Base', 
         rpc: 'https://rpc.ankr.com/base',
