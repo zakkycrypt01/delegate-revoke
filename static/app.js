@@ -135,6 +135,8 @@ class WalletScanner {
         document.getElementById('select-all-btn').addEventListener('click', () => this.selectAll());
         document.getElementById('select-dangerous-btn').addEventListener('click', () => this.selectDangerous());
         document.getElementById('revoke-selected-btn').addEventListener('click', () => this.revokeSelected());
+        document.getElementById('batch-revoke-btn').addEventListener('click', () => this.showBatchRevokeReview());
+        document.getElementById('confirm-batch-revoke-btn').addEventListener('click', () => this.executeBatchRevoke());
         
         // Private key modal
         document.getElementById('confirm-private-key').addEventListener('click', () => this.confirmPrivateKey());
@@ -739,6 +741,9 @@ class WalletScanner {
                         </span>
                     </td>
                     <td onclick="event.stopPropagation()">
+                        <button class="btn btn-sm btn-secondary" style="margin-right: 5px;" onclick="scanner.showTransactionSimulation(${index})" title="Preview what this approval allows">
+                            ⚙️ Simulate
+                        </button>
                         <button class="btn btn-sm btn-danger" onclick="scanner.revokeApproval(${index})">
                             Revoke
                         </button>
@@ -850,12 +855,126 @@ class WalletScanner {
         const count = selectedCheckboxes.length;
         
         document.getElementById('selected-count').textContent = count;
+        document.getElementById('revoke-selected-count').textContent = count;
         document.getElementById('revoke-selected-btn').disabled = count === 0;
+        document.getElementById('batch-revoke-btn').disabled = count === 0;
         
         this.selectedApprovals.clear();
         selectedCheckboxes.forEach(cb => {
             this.selectedApprovals.add(parseInt(cb.dataset.index));
         });
+    }
+
+    async showBatchRevokeReview() {
+        if (this.selectedApprovals.size === 0) {
+            alert('Please select approvals to revoke');
+            return;
+        }
+        
+        const selectedApprovals = Array.from(this.selectedApprovals)
+            .map(idx => this.approvals[idx])
+            .filter(a => a);
+        
+        try {
+            this.showLoading('Preparing batch revocation...');
+            
+            const response = await fetch('/api/batch-revoke/prepare', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    approvals: selectedApprovals,
+                    chain_id: this.chainId,
+                    wallet_address: this.walletAddress
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to prepare batch revoke');
+            }
+            
+            const result = await response.json();
+            this.hideLoading();
+            
+            this.displayBatchRevokePreview(result);
+            document.getElementById('batch-revoke-modal').style.display = 'flex';
+            
+        } catch (error) {
+            this.hideLoading();
+            alert('Error preparing batch revoke: ' + error.message);
+        }
+    }
+
+    displayBatchRevokePreview(result) {
+        const content = document.getElementById('batch-preview-content');
+        const simulation = result.simulation || {};
+        const costEstimate = result.cost_estimate || {};
+        const summary = result.batch_summary || {};
+        
+        let html = '';
+        
+        // Summary section
+        html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
+        html += `<p><strong>Total Approvals to Revoke:</strong> ${simulation.total_approvals || 0}</p>`;
+        html += `<p><strong>Infinite Approvals:</strong> ${simulation.risk_summary?.total_infinite || 0} 🔴</p>`;
+        html += `<p><strong>High Risk Approvals:</strong> ${simulation.risk_summary?.total_high_risk || 0} 🟠</p>`;
+        html += `<p style="color: var(--primary-color); font-weight: 600; margin-top: 10px;">${simulation.action_recommendation || ''}</p>`;
+        html += '</div>';
+        
+        // Gas estimates
+        if (costEstimate.total_cost_eth !== undefined) {
+            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
+            html += '<h4 style="margin-top: 0;">⛽ Gas Estimate</h4>';
+            html += `<p><strong>Total Gas Units:</strong> ${costEstimate.total_gas_units?.toLocaleString() || 'N/A'}</p>`;
+            html += `<p><strong>Gas Price:</strong> ${costEstimate.gas_price_gwei?.toFixed(2) || 'N/A'} gwei</p>`;
+            html += `<p style="color: var(--primary-color); font-weight: 600;">💰 Cost: ${costEstimate.total_cost_eth?.toFixed(8) || '0'} ETH ≈ $${costEstimate.total_cost_usd?.toFixed(2) || '0'}</p>`;
+            html += '</div>';
+        }
+        
+        // Approvals being revoked
+        if (simulation.approvals_to_revoke) {
+            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
+            html += '<h4 style="margin-top: 0;">📋 Approvals to Revoke</h4>';
+            html += '<ul style="margin: 10px 0; padding-left: 20px;">';
+            
+            simulation.approvals_to_revoke.forEach((app, idx) => {
+                const riskEmoji = {
+                    'critical': '🔴',
+                    'high': '🟠',
+                    'medium': '🟡',
+                    'low': '🟢',
+                    'trusted': '✅'
+                };
+                const emoji = riskEmoji[app.risk_level] || '⚪';
+                const infinite = app.is_infinite ? ' (UNLIMITED)' : '';
+                html += `<li>${emoji} ${app.token}${infinite}</li>`;
+            });
+            
+            html += '</ul>';
+            html += '</div>';
+        }
+        
+        // Possible outcomes
+        if (simulation.possible_outcomes) {
+            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
+            html += '<h4 style="margin-top: 0;">⚠️ What These Approvals Allow</h4>';
+            html += '<ul style="margin: 10px 0; padding-left: 20px; font-size: 0.9em;">';
+            
+            simulation.possible_outcomes.forEach(outcome => {
+                const riskEmoji = {
+                    'critical': '🔴',
+                    'high': '🟠',
+                    'medium': '🟡',
+                    'low': '🟢'
+                };
+                const emoji = riskEmoji[outcome.risk] || '⚪';
+                html += `<li>${emoji} <strong>${outcome.scenario}:</strong> ${outcome.description}</li>`;
+            });
+            
+            html += '</ul>';
+            html += '</div>';
+        }
+        
+        content.innerHTML = html;
     }
 
     async revokeSelected() {
@@ -1176,6 +1295,101 @@ class WalletScanner {
         } catch (error) {
             console.error('Error dismissing notification:', error);
         }
+    }
+
+    async showTransactionSimulation(approvalIndex) {
+        try {
+            const approval = this.approvals[approvalIndex];
+            if (!approval) return;
+            
+            this.showLoading('Simulating transaction...');
+            
+            // Determine spender type from protocol name
+            let spenderType = 'unknown';
+            const protocol = (approval.spenderCapabilities?.protocol || '').toLowerCase();
+            if (protocol.includes('uniswap') || protocol.includes('dex')) spenderType = 'dex';
+            else if (protocol.includes('aave') || protocol.includes('compound') || protocol.includes('lend')) spenderType = 'lending';
+            else if (protocol.includes('lido') || protocol.includes('staking')) spenderType = 'staking';
+            else if (protocol.includes('bridge')) spenderType = 'bridge';
+            
+            const response = await fetch('/api/simulate-transaction', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    approval: approval,
+                    spender_type: spenderType
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Simulation failed');
+            }
+            
+            const result = await response.json();
+            this.hideLoading();
+            
+            this.displayTransactionSimulation(result.simulation);
+            document.getElementById('simulation-modal').style.display = 'flex';
+            
+        } catch (error) {
+            this.hideLoading();
+            alert('Error simulating transaction: ' + error.message);
+        }
+    }
+
+    displayTransactionSimulation(simulation) {
+        const content = document.getElementById('simulation-content');
+        
+        let html = '';
+        
+        // Token and allowance info
+        html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 15px;">';
+        html += `<p><strong>Token:</strong> ${simulation.token}</p>`;
+        html += `<p><strong>Allowance Status:</strong> <span style="color: ${simulation.allowance_status === 'UNLIMITED' ? '#dc3545' : '#28a745'}; font-weight: bold;">${simulation.allowance_status}</span></p>`;
+        if (simulation.allowance_amount !== 'UNLIMITED') {
+            html += `<p><strong>Amount:</strong> ${simulation.allowance_amount}</p>`;
+        }
+        html += `<p><strong>Risk Level:</strong> ${simulation.risk_level?.toUpperCase()}</p>`;
+        html += '</div>';
+        
+        // Possible outcomes
+        if (simulation.possible_outcomes && simulation.possible_outcomes.length > 0) {
+            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 15px;">';
+            html += '<h4 style="margin-top: 0; color: #dc3545;">⚠️ Possible Attack Scenarios</h4>';
+            html += '<ul style="margin: 10px 0; padding-left: 20px;">';
+            
+            simulation.possible_outcomes.forEach(outcome => {
+                const riskEmoji = {
+                    'critical': '🔴',
+                    'high': '🟠',
+                    'medium': '🟡',
+                    'low': '🟢'
+                };
+                const emoji = riskEmoji[outcome.risk] || '⚪';
+                html += `<li>`;
+                html += `<strong>${emoji} ${outcome.scenario}</strong><br>`;
+                html += `<span style="font-size: 0.9em; color: var(--secondary-text);">${outcome.description}</span><br>`;
+                html += `<span style="font-size: 0.85em; color: var(--secondary-text);">Affected: ${outcome.affected_amount}</span>`;
+                html += `</li><br>`;
+            });
+            
+            html += '</ul>';
+            html += '</div>';
+        }
+        
+        // Recommendation
+        if (simulation.estimated_loss_worst_case) {
+            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px;">';
+            html += `<p><strong>💰 Worst Case Loss:</strong> ${simulation.estimated_loss_worst_case}</p>`;
+            if (simulation.safe_to_keep === false) {
+                html += '<p style="color: #dc3545; font-weight: bold;">❌ <strong>NOT SAFE:</strong> Consider revoking this approval immediately.</p>';
+            } else {
+                html += '<p style="color: #28a745; font-weight: bold;">✅ <strong>TRUSTED:</strong> This appears to be a safe, known protocol.</p>';
+            }
+            html += '</div>';
+        }
+        
+        content.innerHTML = html;
     }
 
     toggleNotificationsPanel() {

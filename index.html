@@ -192,13 +192,49 @@
                 <div class="batch-controls">
                     <button id="select-all-btn" class="btn btn-sm btn-secondary">Select All</button>
                     <button id="select-dangerous-btn" class="btn btn-sm btn-secondary">Select Infinite Only</button>
+                    <button id="batch-revoke-btn" class="btn btn-sm btn-warning" disabled>
+                        🔄 Batch Revoke (<span id="selected-count">0</span>)
+                    </button>
                     <button id="revoke-selected-btn" class="btn btn-sm btn-danger" disabled>
-                        Revoke Selected (<span id="selected-count">0</span>)
+                        Revoke Selected (<span id="revoke-selected-count">0</span>)
                     </button>
                 </div>
             </div>
             
             <div id="approvals-list"></div>
+            
+            <!-- Batch Revoke Modal -->
+            <div id="batch-revoke-modal" class="modal" style="display: none;">
+                <div class="modal-content" style="max-width: 700px; max-height: 80vh; overflow-y: auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>🔄 Batch Revoke Review</h3>
+                        <button onclick="document.getElementById('batch-revoke-modal').style.display='none'" style="background: none; border: none; cursor: pointer; font-size: 24px;">✕</button>
+                    </div>
+                    
+                    <div id="batch-preview-content" style="max-height: 500px; overflow-y: auto;">
+                        <!-- Preview content will be inserted here -->
+                    </div>
+                    
+                    <div class="modal-actions" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <button onclick="document.getElementById('batch-revoke-modal').style.display='none'" class="btn btn-secondary">Cancel</button>
+                        <button id="confirm-batch-revoke-btn" class="btn btn-danger">Revoke All</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Transaction Simulation Modal -->
+            <div id="simulation-modal" class="modal" style="display: none;">
+                <div class="modal-content" style="max-width: 600px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>⚙️ Transaction Simulation</h3>
+                        <button onclick="document.getElementById('simulation-modal').style.display='none'" style="background: none; border: none; cursor: pointer; font-size: 24px;">✕</button>
+                    </div>
+                    
+                    <div id="simulation-content" style="max-height: 400px; overflow-y: auto;">
+                        <!-- Simulation content will be inserted here -->
+                    </div>
+                </div>
+            </div>
             
             <!-- Private Key Modal -->
             <div id="private-key-modal" class="modal" style="display: none;">

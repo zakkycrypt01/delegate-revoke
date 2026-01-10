@@ -675,6 +675,17 @@ tr.dangerous {
     padding-left: 25px;
 }
 
+/* Batch Revoke and Simulation Modals */
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.modal-actions .btn {
+    min-width: 120px;
+}
+
 .detail-section strong {
     color: var(--text-color);
     font-weight: 600;

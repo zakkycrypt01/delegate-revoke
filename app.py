@@ -13,6 +13,8 @@ from gas_estimator import get_gas_estimator
 from csv_exporter import ApprovalCSVExporter
 from contract_analyzer import get_contract_analyzer
 from notification_system import get_notification_system
+from transaction_simulator import get_transaction_simulator
+from batch_revoker import get_batch_revoker
 
 app = Flask(__name__, static_folder='static')
 
@@ -235,6 +237,92 @@ def get_approval_history(wallet_address):
         })
     except Exception as e:
         print(f"Error fetching approval history: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/simulate-transaction', methods=['POST'])
+def simulate_transaction():
+    """Simulate what an approval allows before revoking"""
+    try:
+        data = request.get_json()
+        approval = data.get('approval', {})
+        spender_type = data.get('spender_type', 'unknown')
+        
+        simulator = get_transaction_simulator()
+        simulation = simulator.simulate_approval(approval, spender_type)
+        
+        return jsonify({
+            'success': True,
+            'simulation': simulation
+        })
+    except Exception as e:
+        print(f"Error simulating transaction: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/batch-revoke/prepare', methods=['POST'])
+def prepare_batch_revoke():
+    """Prepare batch revocation with gas estimates"""
+    try:
+        data = request.get_json()
+        approvals = data.get('approvals', [])
+        chain_id = data.get('chain_id', '1')
+        wallet_address = data.get('wallet_address', '')
+        
+        network_config = NETWORK_CONFIGS.get(chain_id)
+        if not network_config:
+            return jsonify({'error': 'Unknown chain ID'}), 400
+        
+        rpc_url = network_config['rpc']
+        w3 = Web3(Web3.HTTPProvider(rpc_url))
+        
+        # Get batch revoker
+        batch_revoker = get_batch_revoker(w3, chain_id)
+        
+        # Prepare batch
+        prepared = batch_revoker.prepare_batch_revoke(approvals, wallet_address)
+        
+        # Get cost estimate
+        try:
+            gas_price_wei = w3.eth.gas_price
+            gas_price_gwei = gas_price_wei / (10 ** 9)
+        except:
+            gas_price_gwei = 20
+        
+        cost_estimate = batch_revoker.estimate_batch_cost(approvals, gas_price_gwei)
+        batch_summary = batch_revoker.get_batch_summary(approvals)
+        
+        # Get transaction simulator for preview
+        simulator = get_transaction_simulator()
+        batch_sim = simulator.simulate_batch_revoke(approvals, chain_id, gas_price_gwei)
+        
+        return jsonify({
+            'success': True,
+            'prepared': prepared,
+            'cost_estimate': cost_estimate,
+            'batch_summary': batch_summary,
+            'simulation': batch_sim,
+            'chain_name': network_config['name']
+        })
+    except Exception as e:
+        print(f"Error preparing batch revoke: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/batch-revoke/preview', methods=['POST'])
+def preview_batch_revoke():
+    """Get transaction preview for batch revoke"""
+    try:
+        data = request.get_json()
+        approvals = data.get('approvals', [])
+        user_address = data.get('wallet_address', '')
+        
+        simulator = get_transaction_simulator()
+        preview = simulator.get_revoke_transaction_preview(approvals, user_address)
+        
+        return jsonify({
+            'success': True,
+            'preview': preview
+        })
+    except Exception as e:
+        print(f"Error previewing batch revoke: {e}", file=sys.stderr)
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
