@@ -15,6 +15,7 @@ from contract_analyzer import get_contract_analyzer
 from notification_system import get_notification_system
 from transaction_simulator import get_transaction_simulator
 from batch_revoker import get_batch_revoker
+from webhook_monitor import get_webhook_monitor
 
 app = Flask(__name__, static_folder='static')
 
@@ -99,6 +100,37 @@ def scan_wallet():
                 wallet_address, chain_id, approval
             )
             all_notifications.extend(tracking_result.get('notifications', []))
+        
+        # Send webhooks for suspicious approvals
+        webhook_monitor = get_webhook_monitor()
+        webhooks = webhook_monitor.get_webhooks(wallet_address)
+        
+        for approval in approvals:
+            risk_level = approval.get('risk_assessment', {}).get('risk_level', 'unknown')
+            is_infinite = approval.get('is_infinite', False)
+            
+            # Check if this approval warrants a webhook
+            if risk_level in ['critical', 'high'] or is_infinite:
+                for webhook in webhooks:
+                    if webhook['is_active']:
+                        try:
+                            webhook_monitor.send_webhook(
+                                webhook['id'],
+                                'new_suspicious_approval',
+                                {
+                                    'wallet_address': wallet_address,
+                                    'chain_id': chain_id,
+                                    'token_symbol': approval.get('token_symbol', 'Unknown'),
+                                    'token_address': approval.get('token_address', ''),
+                                    'spender': approval.get('spender', ''),
+                                    'allowance': approval.get('allowance', ''),
+                                    'is_infinite': is_infinite,
+                                    'risk_level': risk_level,
+                                    'protocol_name': approval.get('protocol_name', 'Unknown')
+                                }
+                            )
+                        except Exception as webhook_error:
+                            print(f"Error sending webhook: {webhook_error}", file=sys.stderr)
         
         # Add contract analysis to each approval
         for approval in approvals:
@@ -323,6 +355,113 @@ def preview_batch_revoke():
         })
     except Exception as e:
         print(f"Error previewing batch revoke: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+# Webhook Monitoring Endpoints
+@app.route('/api/webhooks/<wallet_address>', methods=['GET'])
+def get_webhooks(wallet_address):
+    """Get all webhooks for a wallet"""
+    try:
+        webhook_monitor = get_webhook_monitor()
+        webhooks = webhook_monitor.get_webhooks(wallet_address)
+        
+        return jsonify({
+            'success': True,
+            'wallet_address': wallet_address,
+            'webhooks': webhooks,
+            'total': len(webhooks)
+        })
+    except Exception as e:
+        print(f"Error fetching webhooks: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/webhooks', methods=['POST'])
+def add_webhook():
+    """Add a new webhook"""
+    try:
+        data = request.get_json()
+        wallet_address = data.get('wallet_address', '')
+        webhook_url = data.get('webhook_url', '')
+        webhook_type = data.get('webhook_type', 'custom')
+        name = data.get('name')
+        alert_settings = data.get('alert_settings')
+        
+        if not wallet_address or not webhook_url:
+            return jsonify({'error': 'Missing required fields'}), 400
+        
+        webhook_monitor = get_webhook_monitor()
+        result = webhook_monitor.add_webhook(
+            wallet_address, webhook_url, webhook_type, name, alert_settings
+        )
+        
+        return jsonify(result)
+    except Exception as e:
+        print(f"Error adding webhook: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/webhooks/<int:webhook_id>', methods=['DELETE'])
+def remove_webhook(webhook_id):
+    """Remove a webhook"""
+    try:
+        webhook_monitor = get_webhook_monitor()
+        webhook_monitor.remove_webhook(webhook_id)
+        
+        return jsonify({
+            'success': True,
+            'message': 'Webhook removed'
+        })
+    except Exception as e:
+        print(f"Error removing webhook: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/webhooks/<int:webhook_id>/toggle', methods=['POST'])
+def toggle_webhook(webhook_id):
+    """Enable/disable a webhook"""
+    try:
+        data = request.get_json()
+        active = data.get('active', True)
+        
+        webhook_monitor = get_webhook_monitor()
+        webhook_monitor.toggle_webhook(webhook_id, active)
+        
+        return jsonify({
+            'success': True,
+            'webhook_id': webhook_id,
+            'active': active
+        })
+    except Exception as e:
+        print(f"Error toggling webhook: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/webhooks/<int:webhook_id>/test', methods=['POST'])
+def test_webhook(webhook_id):
+    """Test a webhook"""
+    try:
+        webhook_monitor = get_webhook_monitor()
+        result = webhook_monitor.test_webhook(webhook_id)
+        
+        return jsonify(result)
+    except Exception as e:
+        print(f"Error testing webhook: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/webhooks/<int:webhook_id>/logs', methods=['GET'])
+def get_webhook_logs(webhook_id):
+    """Get delivery logs for a webhook"""
+    try:
+        limit = request.args.get('limit', 50, type=int)
+        
+        webhook_monitor = get_webhook_monitor()
+        logs = webhook_monitor.get_delivery_logs(webhook_id, limit)
+        
+        return jsonify({
+            'success': True,
+            'webhook_id': webhook_id,
+            'logs': logs,
+            'total': len(logs)
+        })
+    except Exception as e:
+        print(f"Error fetching webhook logs: {e}", file=sys.stderr)
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':

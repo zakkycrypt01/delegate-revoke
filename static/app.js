@@ -131,6 +131,9 @@ class WalletScanner {
         document.getElementById('import-file').addEventListener('change', (e) => this.handleFileImport(e));
         document.getElementById('copy-address').addEventListener('click', () => this.copyAddress());
         
+        // Settings and webhooks
+        document.getElementById('settings-btn').addEventListener('click', () => this.openSettings());
+        
         // Batch actions
         document.getElementById('select-all-btn').addEventListener('click', () => this.selectAll());
         document.getElementById('select-dangerous-btn').addEventListener('click', () => this.selectDangerous());
@@ -1399,6 +1402,183 @@ class WalletScanner {
             this.loadNotifications();
         } else {
             panel.style.display = 'none';
+        }
+    }
+
+    async openSettings() {
+        if (!this.walletAddress) {
+            alert('Please connect your wallet first');
+            return;
+        }
+        
+        document.getElementById('settings-modal').style.display = 'flex';
+        await this.loadWebhooks();
+    }
+
+    async loadWebhooks() {
+        if (!this.walletAddress) return;
+        
+        try {
+            const response = await fetch(`/api/webhooks/${this.walletAddress}`);
+            if (!response.ok) return;
+            
+            const data = await response.json();
+            this.displayWebhooks(data.webhooks || []);
+        } catch (error) {
+            console.error('Error loading webhooks:', error);
+        }
+    }
+
+    displayWebhooks(webhooks) {
+        const list = document.getElementById('webhooks-list');
+        
+        if (webhooks.length === 0) {
+            list.innerHTML = '<p style="color: var(--secondary-text); text-align: center; padding: 20px;">No webhooks configured yet.</p>';
+            return;
+        }
+        
+        let html = '<div style="display: grid; gap: 10px;">';
+        
+        webhooks.forEach(webhook => {
+            const typeIcon = {
+                'slack': '💬',
+                'discord': '💜',
+                'custom': '🔗'
+            }[webhook.type] || '🔗';
+            
+            const statusColor = webhook.is_active ? '#28a745' : '#6c757d';
+            const statusText = webhook.is_active ? 'Active' : 'Inactive';
+            
+            html += `
+                <div style="background: var(--hover-color); padding: 12px; border-radius: 6px; border-left: 4px solid ${statusColor};">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                        <div>
+                            <p style="margin: 0; font-weight: 600;">${typeIcon} ${webhook.name}</p>
+                            <p style="margin: 5px 0 0 0; font-size: 0.85em; color: var(--secondary-text);">${webhook.url.substring(0, 50)}...</p>
+                        </div>
+                        <span style="background: ${statusColor}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em;">${statusText}</span>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                        ${webhook.alerts.critical ? '<span class="badge" style="background: #dc3545; color: white; font-size: 0.8em;">🔴 Critical</span>' : ''}
+                        ${webhook.alerts.high ? '<span class="badge" style="background: #fd7e14; color: white; font-size: 0.8em;">🟠 High</span>' : ''}
+                        ${webhook.alerts.infinite ? '<span class="badge" style="background: #ffc107; color: white; font-size: 0.8em;">🔓 Unlimited</span>' : ''}
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 8px;">
+                        <button onclick="scanner.testWebhook(${webhook.id})" class="btn btn-sm btn-secondary" style="flex: 1;">Test</button>
+                        <button onclick="scanner.toggleWebhookActive(${webhook.id}, ${!webhook.is_active})" class="btn btn-sm btn-secondary" style="flex: 1;">${webhook.is_active ? 'Disable' : 'Enable'}</button>
+                        <button onclick="scanner.removeWebhook(${webhook.id})" class="btn btn-sm btn-danger" style="flex: 1;">Delete</button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        list.innerHTML = html;
+    }
+
+    async addWebhook() {
+        const url = document.getElementById('webhook-url').value.trim();
+        const type = document.getElementById('webhook-type').value;
+        const name = document.getElementById('webhook-name').value.trim();
+        const alertCritical = document.getElementById('alert-critical').checked;
+        const alertHigh = document.getElementById('alert-high').checked;
+        const alertInfinite = document.getElementById('alert-infinite').checked;
+        
+        if (!url) {
+            alert('Please enter a webhook URL');
+            return;
+        }
+        
+        try {
+            this.showLoading('Adding webhook...');
+            
+            const response = await fetch('/api/webhooks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    wallet_address: this.walletAddress,
+                    webhook_url: url,
+                    webhook_type: type,
+                    name: name || `${type}_webhook`,
+                    alert_settings: {
+                        critical: alertCritical,
+                        high: alertHigh,
+                        infinite: alertInfinite
+                    }
+                })
+            });
+            
+            this.hideLoading();
+            
+            if (response.ok) {
+                alert('✅ Webhook added successfully!');
+                document.getElementById('webhook-url').value = '';
+                document.getElementById('webhook-name').value = '';
+                await this.loadWebhooks();
+            } else {
+                alert('❌ Failed to add webhook');
+            }
+        } catch (error) {
+            this.hideLoading();
+            alert('Error adding webhook: ' + error.message);
+        }
+    }
+
+    async testWebhook(webhookId) {
+        try {
+            this.showLoading('Testing webhook...');
+            
+            const response = await fetch(`/api/webhooks/${webhookId}/test`, {
+                method: 'POST'
+            });
+            
+            this.hideLoading();
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert(`✅ Webhook test successful!\nStatus: ${result.status_code}`);
+            } else {
+                alert(`❌ Webhook test failed\nError: ${result.error || result.response || 'Unknown error'}`);
+            }
+        } catch (error) {
+            this.hideLoading();
+            alert('Error testing webhook: ' + error.message);
+        }
+    }
+
+    async toggleWebhookActive(webhookId, active) {
+        try {
+            const response = await fetch(`/api/webhooks/${webhookId}/toggle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ active })
+            });
+            
+            if (response.ok) {
+                await this.loadWebhooks();
+            }
+        } catch (error) {
+            alert('Error updating webhook: ' + error.message);
+        }
+    }
+
+    async removeWebhook(webhookId) {
+        if (!confirm('Are you sure you want to delete this webhook?')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/webhooks/${webhookId}`, {
+                method: 'DELETE'
+            });
+            
+            if (response.ok) {
+                alert('✅ Webhook deleted');
+                await this.loadWebhooks();
+            }
+        } catch (error) {
+            alert('Error deleting webhook: ' + error.message);
         }
     }
 
