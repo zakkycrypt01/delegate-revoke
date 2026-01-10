@@ -250,6 +250,24 @@
         <!-- Results Section -->
         <div id="results-section" class="card" style="display: none;">
             <h2>Scan Results</h2>
+            
+            <!-- Cache Status -->
+            <div id="cache-status" style="display: none; background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="color: #2e7d32; font-weight: 600;">✓ Cached Result</span>
+                        <span id="cache-timestamp" style="color: #558b2f; font-size: 0.9em; margin-left: 10px;"></span>
+                    </div>
+                    <button id="clear-cache-btn" class="btn btn-sm btn-secondary" style="font-size: 0.85em;">Clear Cache</button>
+                </div>
+            </div>
+            
+            <!-- Cache Diff Alert -->
+            <div id="cache-diff" style="display: none; background: #fff3e0; border-left: 4px solid #ff9800; padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+                <div style="color: #e65100; font-weight: 600; margin-bottom: 8px;">⚠️ Changes Detected</div>
+                <div id="cache-diff-summary" style="font-size: 0.9em;"></div>
+            </div>
+            
             <div id="results-summary" class="summary"></div>
             
             <div id="batch-actions" style="display: none;">

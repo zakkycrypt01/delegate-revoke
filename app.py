@@ -16,6 +16,7 @@ from notification_system import get_notification_system
 from transaction_simulator import get_transaction_simulator
 from batch_revoker import get_batch_revoker
 from webhook_monitor import get_webhook_monitor
+from cache_manager import get_cache_manager
 
 app = Flask(__name__, static_folder='static')
 
@@ -62,6 +63,7 @@ def scan_wallet():
         wallet_address = data.get('wallet_address')
         chain_id = str(data.get('chain_id', '1'))
         from_block = data.get('from_block', 0)
+        force_refresh = data.get('force_refresh', False)
         
         if not wallet_address:
             return jsonify({'error': 'Wallet address is required'}), 400
@@ -73,8 +75,45 @@ def scan_wallet():
         
         rpc_url = network_config['rpc']
         
-        # Initialize scanner
-        scanner = WalletScanner(rpc_url, wallet_address)
+        # Initialize cache manager
+        cache_manager = get_cache_manager()
+        
+        # Check cache first (unless force refresh requested)
+        cached_result = None
+        from_cache = False
+        cache_diff = None
+        
+        if not force_refresh:
+            cached_result = cache_manager.get_cached_scan(wallet_address, chain_id)
+            if cached_result:
+                from_cache = True
+        
+        # If cache hit, use cached data but still check for changes
+        if cached_result and not force_refresh:
+            approvals = cached_result['approvals']
+            cache_info = cached_result['cache_info']
+            
+            # Still scan for new approvals and detect diffs
+            scanner = WalletScanner(rpc_url, wallet_address)
+            current_approvals = scanner.scan_wallet(from_block=from_block)
+            
+            # Compare with cached data
+            cache_diff = cache_manager.compare_scans(
+                wallet_address, chain_id, current_approvals
+            )
+            
+            # If there are changes, update cache and use fresh data
+            if cache_diff['new_approvals'] or cache_diff['removed_approvals'] or cache_diff['changed_approvals']:
+                from_cache = False
+                approvals = current_approvals
+                cache_manager.cache_scan(wallet_address, chain_id, current_approvals)
+                cache_info = None
+        else:
+            # No cache or force refresh - perform full scan
+            scanner = WalletScanner(rpc_url, wallet_address)
+            approvals = scanner.scan_wallet(from_block=from_block)
+            cache_manager.cache_scan(wallet_address, chain_id, approvals)
+            cache_info = None
         
         # Get gas estimator
         w3 = Web3(Web3.HTTPProvider(rpc_url))
@@ -82,9 +121,6 @@ def scan_wallet():
         
         # Initialize notification system
         notification_system = get_notification_system()
-        
-        # Scan wallet
-        approvals = scanner.scan_wallet(from_block=from_block)
         
         # Get gas cost estimates
         gas_estimates = gas_estimator.get_cost_summary(len(approvals))
@@ -150,7 +186,7 @@ def scan_wallet():
         stats = notification_system.get_statistics(wallet_address)
         
         # Return results
-        return jsonify({
+        response = {
             'success': True,
             'wallet_address': wallet_address,
             'chain_id': chain_id,
@@ -161,8 +197,19 @@ def scan_wallet():
             'gas_estimates': gas_estimates,
             'spender_analysis': spender_analysis,
             'notifications': all_notifications,
-            'statistics': stats
-        })
+            'statistics': stats,
+            'from_cache': from_cache,
+        }
+        
+        # Add cache info if available
+        if cache_info:
+            response['cache_info'] = cache_info
+        
+        # Add cache diff if there were changes
+        if cache_diff:
+            response['cache_diff'] = cache_diff
+        
+        return jsonify(response)
         
     except Exception as e:
         print(f"Error scanning wallet: {e}", file=sys.stderr)
@@ -462,6 +509,79 @@ def get_webhook_logs(webhook_id):
         })
     except Exception as e:
         print(f"Error fetching webhook logs: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/cache/<wallet_address>/<chain_id>', methods=['GET'])
+def get_cache_info(wallet_address, chain_id):
+    """Get cache information for a wallet/chain"""
+    try:
+        cache_manager = get_cache_manager()
+        cache_info = cache_manager.get_cache_info(wallet_address, chain_id)
+        
+        if cache_info:
+            return jsonify({
+                'success': True,
+                'wallet_address': wallet_address,
+                'chain_id': chain_id,
+                'cache_info': cache_info
+            })
+        else:
+            return jsonify({
+                'success': True,
+                'wallet_address': wallet_address,
+                'chain_id': chain_id,
+                'cache_info': None,
+                'message': 'No cache found'
+            })
+    except Exception as e:
+        print(f"Error getting cache info: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/cache', methods=['GET'])
+def get_cache_statistics():
+    """Get global cache statistics"""
+    try:
+        cache_manager = get_cache_manager()
+        stats = cache_manager.get_cache_statistics()
+        
+        return jsonify({
+            'success': True,
+            'statistics': stats
+        })
+    except Exception as e:
+        print(f"Error getting cache statistics: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/cache/<wallet_address>/<chain_id>', methods=['DELETE'])
+def clear_cache(wallet_address, chain_id):
+    """Clear cache for a wallet/chain"""
+    try:
+        cache_manager = get_cache_manager()
+        cache_manager.clear_cache(wallet_address, chain_id)
+        
+        return jsonify({
+            'success': True,
+            'wallet_address': wallet_address,
+            'chain_id': chain_id,
+            'message': 'Cache cleared'
+        })
+    except Exception as e:
+        print(f"Error clearing cache: {e}", file=sys.stderr)
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/cache', methods=['DELETE'])
+def clear_all_cache():
+    """Clear all cache"""
+    try:
+        cache_manager = get_cache_manager()
+        cache_manager.clear_cache()
+        
+        return jsonify({
+            'success': True,
+            'message': 'All cache cleared'
+        })
+    except Exception as e:
+        print(f"Error clearing all cache: {e}", file=sys.stderr)
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':

@@ -113,11 +113,15 @@ class WalletScanner {
         this.signer = null;
         this.walletAddress = null;
         this.selectedChainId = null;
+        this.currentChainId = null;  // Track current chain for cache operations
         this.approvals = [];
         this.connectionType = null; // 'browser' or 'manual'
         this.manualPrivateKey = null;
         this.selectedApprovals = new Set();
         this.pendingRevokeAction = null;
+        this.cacheInfo = null;  // Cache metadata
+        this.cacheDiff = null;  // Cache diff information
+        this.fromCache = false;  // Whether result came from cache
         this.init();
     }
 
@@ -313,6 +317,7 @@ class WalletScanner {
     async selectNetwork(chainId) {
         try {
             chainId = parseInt(chainId);
+            this.currentChainId = chainId;  // Track current chain
             
             if (this.connectionType === 'browser') {
                 // Try to switch to the network in browser wallet
@@ -429,11 +434,19 @@ class WalletScanner {
             }));
             
             this.scanResult = result;  // Store full result for later use
+            this.cacheInfo = result.cache_info || null;  // Store cache metadata
+            this.cacheDiff = result.cache_diff || null;  // Store cache differences
+            this.fromCache = result.from_cache || false;  // Track if result is from cache
             
             console.log('Processed approvals:', this.approvals);
+            console.log('Cache info:', this.cacheInfo);
+            console.log('From cache:', this.fromCache);
             
             // Display results
             this.displayResults();
+            
+            // Display cache status if applicable
+            this.displayCacheStatus();
             
             // Load and display notifications
             this.loadNotifications();
@@ -1579,6 +1592,103 @@ class WalletScanner {
             }
         } catch (error) {
             alert('Error deleting webhook: ' + error.message);
+        }
+    }
+
+    displayCacheStatus() {
+        const cacheStatusDiv = document.getElementById('cache-status');
+        const cacheDiffDiv = document.getElementById('cache-diff');
+        
+        // Hide both by default
+        cacheStatusDiv.style.display = 'none';
+        cacheDiffDiv.style.display = 'none';
+        
+        // Show cache status if from cache
+        if (this.fromCache && this.cacheInfo) {
+            cacheStatusDiv.style.display = 'block';
+            
+            const createdDate = new Date(this.cacheInfo.created_at);
+            const ageMinutes = this.cacheInfo.age_minutes;
+            
+            let timeStr = '';
+            if (ageMinutes < 1) {
+                timeStr = 'just now';
+            } else if (ageMinutes < 60) {
+                timeStr = `${Math.floor(ageMinutes)} minutes ago`;
+            } else {
+                const hours = Math.floor(ageMinutes / 60);
+                timeStr = `${hours} hour${hours > 1 ? 's' : ''} ago`;
+            }
+            
+            document.getElementById('cache-timestamp').textContent = `Cached ${timeStr} (${this.cacheInfo.hit_count} hits)`;
+            
+            // Add clear cache button listener
+            document.getElementById('clear-cache-btn').addEventListener('click', () => this.clearCache());
+        }
+        
+        // Show cache diff if there were changes detected
+        if (this.cacheDiff && this.cacheDiff.has_changes) {
+            cacheDiffDiv.style.display = 'block';
+            
+            let diffSummary = '';
+            if (this.cacheDiff.new_count > 0) {
+                diffSummary += `<strong>${this.cacheDiff.new_count}</strong> new approval${this.cacheDiff.new_count > 1 ? 's' : ''}, `;
+            }
+            if (this.cacheDiff.removed_count > 0) {
+                diffSummary += `<strong>${this.cacheDiff.removed_count}</strong> removed, `;
+            }
+            if (this.cacheDiff.changed_count > 0) {
+                diffSummary += `<strong>${this.cacheDiff.changed_count}</strong> changed, `;
+            }
+            
+            // Remove trailing comma and space
+            if (diffSummary.endsWith(', ')) {
+                diffSummary = diffSummary.slice(0, -2);
+            }
+            
+            document.getElementById('cache-diff-summary').innerHTML = diffSummary;
+        }
+    }
+
+    async clearCache() {
+        try {
+            const walletAddress = this.walletAddress;
+            const chainId = this.currentChainId;
+            
+            if (!walletAddress || !chainId) {
+                alert('Please connect wallet and select a chain first');
+                return;
+            }
+            
+            this.showLoading('Clearing cache...');
+            
+            const response = await fetch(`/api/cache/${walletAddress}/${chainId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error('Failed to clear cache');
+            }
+            
+            // Clear local cache data
+            this.cacheInfo = null;
+            this.cacheDiff = null;
+            this.fromCache = false;
+            
+            // Hide cache display
+            document.getElementById('cache-status').style.display = 'none';
+            document.getElementById('cache-diff').style.display = 'none';
+            
+            this.hideLoading();
+            alert('Cache cleared successfully!');
+            
+        } catch (error) {
+            console.error('Error clearing cache:', error);
+            this.hideLoading();
+            alert('Failed to clear cache: ' + error.message);
         }
     }
 
