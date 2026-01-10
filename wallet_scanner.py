@@ -10,6 +10,7 @@ from decimal import Decimal
 from typing import List, Dict, Any
 import argparse
 import sys
+from token_risk_db import get_token_risk_scorer
 
 # ERC20 ABI - only the functions we need
 ERC20_ABI = json.loads('''[
@@ -72,6 +73,7 @@ class WalletScanner:
         
         self.wallet_address = Web3.to_checksum_address(wallet_address)
         self.api_key = api_key
+        self.risk_scorer = get_token_risk_scorer()  # Initialize risk scorer
         
     def get_approval_events(self, from_block: int = 0, to_block: str = 'latest') -> List[Dict[str, Any]]:
         """
@@ -152,7 +154,10 @@ class WalletScanner:
                 'allowance': allowance,
                 'balance': balance,
                 'is_infinite': allowance >= INFINITE_APPROVAL * 0.9,  # Check if close to infinite
-                'is_dangerous': allowance > 0
+                'is_dangerous': allowance > 0,
+                'risk_assessment': self.risk_scorer.score_approval(
+                    spender_address, allowance, allowance >= INFINITE_APPROVAL * 0.9, symbol
+                )
             }
         except Exception as e:
             print(f"⚠️  Error checking approval for {token_address}: {e}")
