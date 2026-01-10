@@ -9,9 +9,97 @@
 <body>
     <div class="container">
         <header>
-            <h1>🔐 Wallet Security Scanner</h1>
-            <p class="subtitle">Scan and revoke dangerous token approvals</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>🔐 Wallet Security Scanner</h1>
+                    <p class="subtitle">Scan and revoke dangerous token approvals</p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="settings-btn" class="btn btn-sm" title="Settings" style="background: transparent; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;">
+                        ⚙️
+                    </button>
+                    <button id="notification-btn" class="btn btn-sm" title="View notifications" style="background: transparent; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; position: relative;">
+                        🔔
+                        <span id="notification-badge" style="display: none; position: absolute; top: -5px; right: -5px; background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center;"></span>
+                    </button>
+                    <button id="theme-toggle" class="btn btn-sm" style="background: transparent; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;">
+                        🌙
+                    </button>
+                </div>
+            </div>
         </header>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal" style="display: none;">
+            <div class="modal-content" style="max-width: 700px; max-height: 90vh; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>⚙️ Settings & Webhooks</h3>
+                    <button onclick="document.getElementById('settings-modal').style.display='none'" style="background: none; border: none; cursor: pointer; font-size: 24px;">✕</button>
+                </div>
+                
+                <!-- Webhook Section -->
+                <div style="border-bottom: 2px solid var(--border-color); padding-bottom: 20px; margin-bottom: 20px;">
+                    <h4 style="margin-top: 0;">🔗 Webhook Monitoring</h4>
+                    <p class="info-text">Get real-time alerts on new approvals via Slack, Discord, or custom webhooks.</p>
+                    
+                    <!-- Add Webhook Form -->
+                    <div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                        <h5 style="margin-top: 0;">Add New Webhook</h5>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Webhook Type</label>
+                            <select id="webhook-type" class="input-field" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+                                <option value="slack">Slack</option>
+                                <option value="discord">Discord</option>
+                                <option value="custom">Custom Webhook</option>
+                            </select>
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Webhook URL</label>
+                            <input type="text" id="webhook-url" class="input-field" placeholder="https://hooks.slack.com/services/..." style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Name (Optional)</label>
+                            <input type="text" id="webhook-name" class="input-field" placeholder="My Slack Channel" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="alert-critical" checked> Critical
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="alert-high" checked> High Risk
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="alert-infinite" checked> Unlimited
+                            </label>
+                        </div>
+                        
+                        <button onclick="scanner.addWebhook()" class="btn btn-primary" style="width: 100%;">
+                            ➕ Add Webhook
+                        </button>
+                    </div>
+                    
+                    <!-- Active Webhooks List -->
+                    <div id="webhooks-list">
+                        <!-- Webhooks will be listed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Panel -->
+        <div id="notifications-panel" style="display: none; position: fixed; top: 80px; right: 20px; width: 400px; max-height: 500px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; overflow-y: auto;">
+            <div style="padding: 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card-bg);">
+                <h3 style="margin: 0;">Notifications</h3>
+                <button onclick="document.getElementById('notifications-panel').style.display='none'" style="background: none; border: none; cursor: pointer; font-size: 20px;">✕</button>
+            </div>
+            <div id="notifications-list" style="padding: 10px;">
+                <!-- Notifications will be inserted here -->
+            </div>
+        </div>
 
         <!-- Wallet Connection Section -->
         <div id="wallet-section" class="card">
@@ -162,19 +250,73 @@
         <!-- Results Section -->
         <div id="results-section" class="card" style="display: none;">
             <h2>Scan Results</h2>
+            
+            <!-- Cache Status -->
+            <div id="cache-status" style="display: none; background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="color: #2e7d32; font-weight: 600;">✓ Cached Result</span>
+                        <span id="cache-timestamp" style="color: #558b2f; font-size: 0.9em; margin-left: 10px;"></span>
+                    </div>
+                    <button id="clear-cache-btn" class="btn btn-sm btn-secondary" style="font-size: 0.85em;">Clear Cache</button>
+                </div>
+            </div>
+            
+            <!-- Cache Diff Alert -->
+            <div id="cache-diff" style="display: none; background: #fff3e0; border-left: 4px solid #ff9800; padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+                <div style="color: #e65100; font-weight: 600; margin-bottom: 8px;">⚠️ Changes Detected</div>
+                <div id="cache-diff-summary" style="font-size: 0.9em;"></div>
+            </div>
+            
             <div id="results-summary" class="summary"></div>
             
             <div id="batch-actions" style="display: none;">
                 <div class="batch-controls">
                     <button id="select-all-btn" class="btn btn-sm btn-secondary">Select All</button>
                     <button id="select-dangerous-btn" class="btn btn-sm btn-secondary">Select Infinite Only</button>
+                    <button id="batch-revoke-btn" class="btn btn-sm btn-warning" disabled>
+                        🔄 Batch Revoke (<span id="selected-count">0</span>)
+                    </button>
                     <button id="revoke-selected-btn" class="btn btn-sm btn-danger" disabled>
-                        Revoke Selected (<span id="selected-count">0</span>)
+                        Revoke Selected (<span id="revoke-selected-count">0</span>)
                     </button>
                 </div>
             </div>
             
             <div id="approvals-list"></div>
+            
+            <!-- Batch Revoke Modal -->
+            <div id="batch-revoke-modal" class="modal" style="display: none;">
+                <div class="modal-content" style="max-width: 700px; max-height: 80vh; overflow-y: auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>🔄 Batch Revoke Review</h3>
+                        <button onclick="document.getElementById('batch-revoke-modal').style.display='none'" style="background: none; border: none; cursor: pointer; font-size: 24px;">✕</button>
+                    </div>
+                    
+                    <div id="batch-preview-content" style="max-height: 500px; overflow-y: auto;">
+                        <!-- Preview content will be inserted here -->
+                    </div>
+                    
+                    <div class="modal-actions" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <button onclick="document.getElementById('batch-revoke-modal').style.display='none'" class="btn btn-secondary">Cancel</button>
+                        <button id="confirm-batch-revoke-btn" class="btn btn-danger">Revoke All</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Transaction Simulation Modal -->
+            <div id="simulation-modal" class="modal" style="display: none;">
+                <div class="modal-content" style="max-width: 600px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>⚙️ Transaction Simulation</h3>
+                        <button onclick="document.getElementById('simulation-modal').style.display='none'" style="background: none; border: none; cursor: pointer; font-size: 24px;">✕</button>
+                    </div>
+                    
+                    <div id="simulation-content" style="max-height: 400px; overflow-y: auto;">
+                        <!-- Simulation content will be inserted here -->
+                    </div>
+                </div>
+            </div>
             
             <!-- Private Key Modal -->
             <div id="private-key-modal" class="modal" style="display: none;">
