@@ -144,9 +144,39 @@ class WalletScanner {
         document.querySelectorAll('.network-btn').forEach(btn => {
             btn.addEventListener('click', (e) => this.selectNetwork(e.currentTarget.dataset.chainId));
         });
+        
+        // Dark mode toggle
+        document.getElementById('theme-toggle').addEventListener('click', () => this.toggleDarkMode());
+        
+        // Load saved theme preference
+        this.loadThemePreference();
 
         // Check if already connected
         this.checkConnection();
+    }
+    
+    toggleDarkMode() {
+        const isDarkMode = document.body.classList.contains('light-mode');
+        if (isDarkMode) {
+            document.body.classList.remove('light-mode');
+            localStorage.setItem('theme', 'dark');
+            document.getElementById('theme-toggle').textContent = '🌙';
+        } else {
+            document.body.classList.add('light-mode');
+            localStorage.setItem('theme', 'light');
+            document.getElementById('theme-toggle').textContent = '☀️';
+        }
+    }
+    
+    loadThemePreference() {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-mode');
+            document.getElementById('theme-toggle').textContent = '☀️';
+        } else {
+            document.body.classList.remove('light-mode');
+            document.getElementById('theme-toggle').textContent = '🌙';
+        }
     }
 
     async checkConnection() {
