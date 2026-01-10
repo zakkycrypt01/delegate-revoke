@@ -20,8 +20,8 @@ const NETWORK_CONFIGS = {
     },
     100: { 
         name: 'Gnosis', 
-        rpc: 'https://rpc.gnosischain.com',
-        fallbackRpc: ['https://gnosis-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/gnosis',
+        fallbackRpc: ['https://rpc.gnosischain.com', 'https://gnosis-rpc.publicnode.com', 'https://1rpc.io/gnosis'],
         explorer: 'https://gnosisscan.io' 
     },
     137: { 
