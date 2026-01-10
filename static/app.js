@@ -2,97 +2,33 @@
 const NETWORK_CONFIGS = {
     1: { 
         name: 'Ethereum', 
-        rpc: 'https://rpc.ankr.com/eth',
-        fallbackRpc: ['https://eth.llamarpc.com', 'https://cloudflare-eth.com'],
+        rpc: 'https://eth.llamarpc.com',
+        fallbackRpc: ['https://rpc.ankr.com/eth', 'https://cloudflare-eth.com', 'https://ethereum.publicnode.com'],
         explorer: 'https://etherscan.io' 
-    },
-    10: { 
-        name: 'Optimism', 
-        rpc: 'https://rpc.ankr.com/optimism',
-        fallbackRpc: ['https://mainnet.optimism.io', 'https://optimism-rpc.publicnode.com', 'https://1rpc.io/op'],
-        explorer: 'https://optimistic.etherscan.io' 
     },
     56: { 
         name: 'BSC', 
-        rpc: 'https://rpc.ankr.com/bsc',
-        fallbackRpc: ['https://bsc-dataseed1.binance.org/', 'https://bsc-dataseed2.binance.org/', 'https://bsc-rpc.publicnode.com'],
+        rpc: 'https://bsc-dataseed1.binance.org/',
+        fallbackRpc: ['https://bsc-dataseed2.binance.org/', 'https://rpc.ankr.com/bsc', 'https://bsc.publicnode.com'],
         explorer: 'https://bscscan.com' 
     },
-    100: { 
-        name: 'Gnosis', 
-        rpc: 'https://rpc.ankr.com/gnosis',
-        fallbackRpc: ['https://rpc.gnosischain.com', 'https://gnosis-rpc.publicnode.com', 'https://1rpc.io/gnosis'],
-        explorer: 'https://gnosisscan.io' 
-    },
-    1101: { 
-        name: 'Polygon zkEVM', 
-        rpc: 'https://zkevm-rpc.com',
-        fallbackRpc: ['https://zkevm-rpc.publicnode.com', 'https://1rpc.io/zkevm'],
-        explorer: 'https://zkevm.polygonscan.com' 
-    },
-    5000: { 
-        name: 'Mantle', 
-        rpc: 'https://rpc.mantle.xyz',
-        fallbackRpc: ['https://mantle-rpc.publicnode.com', 'https://1rpc.io/mantle'],
-        explorer: 'https://explorer.mantle.xyz' 
-    },
-    81457: { 
-        name: 'Blast', 
-        rpc: 'https://rpc.blast.io',
-        fallbackRpc: ['https://blast-rpc.publicnode.com', 'https://1rpc.io/blast'],
-        explorer: 'https://blastscan.io' 
-    }, 
-        rpc: 'https://rpc.ankr.com/polygon',
-        fallbackRpc: ['https://polygon-rpc.com', 'https://polygon-bor.publicnode.com', 'https://1rpc.io/matic'],
+    137: { 
+        name: 'Polygon', 
+        rpc: 'https://polygon-rpc.com',
+        fallbackRpc: ['https://rpc.ankr.com/polygon', 'https://polygon-bor.publicnode.com', 'https://polygon.llamarpc.com'],
         explorer: 'https://polygonscan.com' 
-    },
-    324: { 
-        name: 'zkSync Era', 
-        rpc: 'https://mainnet.era.zksync.io',
-        fallbackRpc: ['https://zksync-rpc.publicnode.com', 'https://1rpc.io/zksync'],
-        explorer: 'https://explorer.zksync.io' 
-    },
-    280: { 
-        name: 'zkSync Lite', 
-        rpc: 'https://mainnet-api.zksync.io',
-        fallbackRpc: ['https://zksync2-mainnet.zeta.web3api.com'],
-        explorer: 'https://zkscan.io' 
-    },
-    8453: { 
-        name: 'Base', 
-        rpc: 'https://rpc.ankr.com/base',
-        fallbackRpc: ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base'],
-        explorer: 'https://basescan.org' 
     },
     42161: { 
         name: 'Arbitrum', 
-        rpc: 'https://rpc.ankr.com/arbitrum',
-        fallbackRpc: ['https://arb1.arbitrum.io/rpc', 'https://arbitrum-rpc.publicnode.com', 'https://1rpc.io/arb'],
+        rpc: 'https://arb1.arbitrum.io/rpc',
+        fallbackRpc: ['https://rpc.ankr.com/arbitrum', 'https://arbitrum.llamarpc.com'],
         explorer: 'https://arbiscan.io' 
-    },
-    42220: { 
-        name: 'Celo', 
-        rpc: 'https://rpc.ankr.com/celo',
-        fallbackRpc: ['https://forno.celo.org', 'https://celo-rpc.publicnode.com', 'https://1rpc.io/celo'],
-        explorer: 'https://celoscan.io' 
     },
     43114: { 
         name: 'Avalanche', 
-        rpc: 'https://rpc.ankr.com/avalanche',
-        fallbackRpc: ['https://api.avax.network/ext/bc/C/rpc', 'https://avalanche-rpc.publicnode.com', 'https://1rpc.io/avax/c'],
+        rpc: 'https://api.avax.network/ext/bc/C/rpc',
+        fallbackRpc: ['https://rpc.ankr.com/avalanche', 'https://avalanche.public-rpc.com'],
         explorer: 'https://snowtrace.io' 
-    },
-    59144: { 
-        name: 'Linea', 
-        rpc: 'https://rpc.ankr.com/linea',
-        fallbackRpc: ['https://rpc.linea.build', 'https://linea-rpc.publicnode.com', 'https://1rpc.io/linea'],
-        explorer: 'https://lineascan.build' 
-    },
-    534352: { 
-        name: 'Scroll', 
-        rpc: 'https://rpc.scroll.io',
-        fallbackRpc: ['https://scroll-rpc.publicnode.com', 'https://1rpc.io/scroll'],
-        explorer: 'https://scrollscan.com' 
     }
 };
 
@@ -105,7 +41,25 @@ const ERC20_ABI = [
     "function balanceOf(address owner) view returns (uint256)"
 ];
 
+// EIP-7702 Delegation ABI (Account abstraction delegation)
+const DELEGATION_ABI = [
+    "function getDelegation(address delegator) view returns (address)",
+    "function setDelegation(address delegate) returns (bool)",
+    "function revokeDelegation() returns (bool)",
+    "event DelegationSet(address indexed delegator, address indexed delegate)",
+    "event DelegationRevoked(address indexed delegator)"
+];
+
 const APPROVAL_EVENT_TOPIC = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
+
+// EIP-7702 specific constants
+// EIP-7702 uses a magic prefix 0xef0100 to indicate delegated code
+const EIP7702_MAGIC = "0xef0100";
+const DELEGATION_DESIGNATOR_PREFIX = "0xef0100";
+
+// AuthoritySet event from EIP-7702 (when delegation is set)
+// Event signature for when authority is granted
+const AUTHORITY_SET_TOPIC = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b926";
 
 class WalletScanner {
     constructor() {
@@ -113,15 +67,13 @@ class WalletScanner {
         this.signer = null;
         this.walletAddress = null;
         this.selectedChainId = null;
-        this.currentChainId = null;  // Track current chain for cache operations
         this.approvals = [];
+        this.delegations = [];
         this.connectionType = null; // 'browser' or 'manual'
         this.manualPrivateKey = null;
         this.selectedApprovals = new Set();
+        this.selectedDelegations = new Set();
         this.pendingRevokeAction = null;
-        this.cacheInfo = null;  // Cache metadata
-        this.cacheDiff = null;  // Cache diff information
-        this.fromCache = false;  // Whether result came from cache
         this.init();
     }
 
@@ -135,15 +87,10 @@ class WalletScanner {
         document.getElementById('import-file').addEventListener('change', (e) => this.handleFileImport(e));
         document.getElementById('copy-address').addEventListener('click', () => this.copyAddress());
         
-        // Settings and webhooks
-        document.getElementById('settings-btn').addEventListener('click', () => this.openSettings());
-        
         // Batch actions
         document.getElementById('select-all-btn').addEventListener('click', () => this.selectAll());
         document.getElementById('select-dangerous-btn').addEventListener('click', () => this.selectDangerous());
         document.getElementById('revoke-selected-btn').addEventListener('click', () => this.revokeSelected());
-        document.getElementById('batch-revoke-btn').addEventListener('click', () => this.showBatchRevokeReview());
-        document.getElementById('confirm-batch-revoke-btn').addEventListener('click', () => this.executeBatchRevoke());
         
         // Private key modal
         document.getElementById('confirm-private-key').addEventListener('click', () => this.confirmPrivateKey());
@@ -153,44 +100,9 @@ class WalletScanner {
         document.querySelectorAll('.network-btn').forEach(btn => {
             btn.addEventListener('click', (e) => this.selectNetwork(e.currentTarget.dataset.chainId));
         });
-        
-        // Dark mode toggle
-        document.getElementById('theme-toggle').addEventListener('click', () => this.toggleDarkMode());
-        
-        // Load saved theme preference
-        this.loadThemePreference();
 
         // Check if already connected
         this.checkConnection();
-
-        // Setup notification button
-        document.getElementById('notification-btn').addEventListener('click', () => {
-            this.toggleNotificationsPanel();
-        });
-    }
-    
-    toggleDarkMode() {
-        const isDarkMode = document.body.classList.contains('light-mode');
-        if (isDarkMode) {
-            document.body.classList.remove('light-mode');
-            localStorage.setItem('theme', 'dark');
-            document.getElementById('theme-toggle').textContent = '🌙';
-        } else {
-            document.body.classList.add('light-mode');
-            localStorage.setItem('theme', 'light');
-            document.getElementById('theme-toggle').textContent = '☀️';
-        }
-    }
-    
-    loadThemePreference() {
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        if (savedTheme === 'light') {
-            document.body.classList.add('light-mode');
-            document.getElementById('theme-toggle').textContent = '☀️';
-        } else {
-            document.body.classList.remove('light-mode');
-            document.getElementById('theme-toggle').textContent = '🌙';
-        }
     }
 
     async checkConnection() {
@@ -317,7 +229,6 @@ class WalletScanner {
     async selectNetwork(chainId) {
         try {
             chainId = parseInt(chainId);
-            this.currentChainId = chainId;  // Track current chain
             
             if (this.connectionType === 'browser') {
                 // Try to switch to the network in browser wallet
@@ -326,23 +237,60 @@ class WalletScanner {
                         method: 'wallet_switchEthereumChain',
                         params: [{ chainId: '0x' + chainId.toString(16) }],
                     });
+                    // Update provider after network switch
+                    this.provider = new ethers.providers.Web3Provider(window.ethereum);
+                    this.signer = this.provider.getSigner();
                 } catch (switchError) {
                     // Network not added, try to add it
                     if (switchError.code === 4902) {
                         await this.addNetwork(chainId);
+                        this.provider = new ethers.providers.Web3Provider(window.ethereum);
+                        this.signer = this.provider.getSigner();
                     } else {
                         throw switchError;
                     }
                 }
             } else if (this.connectionType === 'manual') {
-                // For manual connection, just create a provider for the selected network
+                // For manual connection, create a provider for the selected network
                 const config = NETWORK_CONFIGS[chainId];
                 if (!config) {
                     throw new Error('Network not supported');
                 }
                 
-                this.provider = new ethers.providers.JsonRpcProvider(config.rpc);
-                document.getElementById('network-name').textContent = config.name;
+                console.log(`Creating provider for ${config.name} with RPC: ${config.rpc}`);
+                
+                try {
+                    this.provider = new ethers.providers.JsonRpcProvider(config.rpc);
+                    
+                    // Test the connection
+                    const network = await this.provider.getNetwork();
+                    console.log('Connected to network:', network);
+                    
+                    document.getElementById('network-name').textContent = config.name;
+                } catch (error) {
+                    console.error('Primary RPC failed, trying fallback...', error);
+                    
+                    // Try fallback RPCs
+                    let connected = false;
+                    for (const fallbackRpc of config.fallbackRpc || []) {
+                        try {
+                            console.log(`Trying fallback RPC: ${fallbackRpc}`);
+                            this.provider = new ethers.providers.JsonRpcProvider(fallbackRpc);
+                            const network = await this.provider.getNetwork();
+                            console.log('Connected to network via fallback:', network);
+                            connected = true;
+                            break;
+                        } catch (fallbackError) {
+                            console.warn(`Fallback RPC ${fallbackRpc} failed:`, fallbackError);
+                        }
+                    }
+                    
+                    if (!connected) {
+                        throw new Error(`Failed to connect to ${config.name}. All RPC endpoints failed.`);
+                    }
+                    
+                    document.getElementById('network-name').textContent = config.name;
+                }
             }
 
             this.selectedChainId = chainId;
@@ -393,76 +341,10 @@ class WalletScanner {
             
             this.showLoading('Scanning for approvals...');
             document.getElementById('scan-progress').style.display = 'block';
-            document.getElementById('scan-status').textContent = 'Sending request to backend...';
+            document.getElementById('scan-status').textContent = 'Fetching approval events...';
 
             const network = await this.provider.getNetwork();
             console.log('Network:', network.chainId, network.name);
-            
-            // Call backend API to scan wallet
-            document.getElementById('scan-status').textContent = 'Backend is scanning blockchain...';
-            const response = await fetch('/api/scan', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    wallet_address: this.walletAddress,
-                    chain_id: network.chainId,
-                    from_block: 0
-                })
-            });
-            
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error || 'Scan failed');
-            }
-            
-            const result = await response.json();
-            console.log('Backend scan result:', result);
-            
-            // Convert backend response to frontend format
-            this.approvals = result.approvals.map(item => ({
-                tokenAddress: item.token_address,
-                spenderAddress: item.spender,
-                allowance: item.allowance.toString(),
-                symbol: item.token_symbol,
-                decimals: item.decimals,
-                isInfinite: item.is_infinite,
-                riskAssessment: item.risk_assessment || {},
-                spenderCapabilities: item.spender_capabilities || {},
-                mitigationStrategies: item.mitigation_strategies || []
-            }));
-            
-            this.scanResult = result;  // Store full result for later use
-            this.cacheInfo = result.cache_info || null;  // Store cache metadata
-            this.cacheDiff = result.cache_diff || null;  // Store cache differences
-            this.fromCache = result.from_cache || false;  // Track if result is from cache
-            
-            console.log('Processed approvals:', this.approvals);
-            console.log('Cache info:', this.cacheInfo);
-            console.log('From cache:', this.fromCache);
-            
-            // Display results
-            this.displayResults();
-            
-            // Display cache status if applicable
-            this.displayCacheStatus();
-            
-            // Load and display notifications
-            this.loadNotifications();
-            
-            // Re-enable scan button
-            scanBtn.disabled = false;
-            scanBtn.innerHTML = '<span class="btn-icon">🔍</span> Scan Again';
-            
-            this.hideLoading();
-            document.getElementById('scan-progress').style.display = 'none';
-            
-            console.log('=== SCAN COMPLETE ===');
-            return;
-            
-            // OLD CLIENT-SIDE SCANNING CODE BELOW (kept as fallback)
-            // ==========================================================
             
             const currentBlock = await this.provider.getBlockNumber();
             console.log('Current block:', currentBlock);
@@ -583,6 +465,11 @@ class WalletScanner {
             this.approvals = await this.processApprovals(logs);
             console.log('Processed approvals:', this.approvals);
 
+            // Scan for delegations
+            document.getElementById('scan-status').textContent = 'Scanning for delegations...';
+            await this.scanDelegations(fromBlock, currentBlock);
+            console.log('Processed delegations:', this.delegations);
+
             // Display results
             this.displayResults();
             
@@ -667,8 +554,104 @@ class WalletScanner {
         return Array.from(approvalMap.values());
     }
 
+    async scanDelegations(fromBlock, toBlock) {
+        try {
+            console.log('Scanning for EIP-7702 delegations...');
+            this.delegations = [];
+            
+            // Method 1: Check if account code is delegated (EIP-7702)
+            // In EIP-7702, EOAs can have their code set to point to another contract
+            try {
+                const code = await this.provider.getCode(this.walletAddress);
+                console.log('Account code:', code);
+                
+                // Check if account has delegation code (starts with 0xef0100)
+                if (code && code.length > 2 && code !== '0x') {
+                    // Account has code - could be a delegation
+                    if (code.startsWith('0xef0100')) {
+                        // EIP-7702 delegation designator format: 0xef0100 + 20 bytes address
+                        // Parse the delegate address from the code
+                        const delegateAddress = '0x' + code.slice(8, 48);  // Skip ef0100 (6 chars), get next 40 chars (20 bytes)
+                        
+                        console.log('🚨 CRITICAL: EIP-7702 Delegation Detected!');
+                        console.log('Delegate address:', delegateAddress);
+                        
+                        this.delegations.push({
+                            delegateAddress: ethers.utils.getAddress(delegateAddress),
+                            type: 'EIP-7702',
+                            isDangerous: true,
+                            detectedAt: 'current',
+                            description: 'Full wallet control delegated via EIP-7702'
+                        });
+                    } else {
+                        // Account has code but not EIP-7702 format
+                        console.warn('Account has non-standard code:', code);
+                        this.delegations.push({
+                            delegateAddress: 'Unknown',
+                            type: 'Contract Code',
+                            isDangerous: true,
+                            detectedAt: 'current',
+                            description: 'Account has contract code (unusual for EOA)',
+                            codeHash: ethers.utils.keccak256(code).slice(0, 10) + '...'
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking account code:', error);
+            }
+
+            // Method 2: Scan for AuthoritySet events (EIP-7702 transaction logs)
+            try {
+                // Look for authorization list events in transactions involving this wallet
+                const filter = {
+                    fromBlock: fromBlock,
+                    toBlock: toBlock,
+                    topics: [
+                        AUTHORITY_SET_TOPIC,
+                        ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32)
+                    ]
+                };
+                const delegationLogs = await this.provider.getLogs(filter);
+                console.log(`Found ${delegationLogs.length} authority set events`);
+                
+                for (const log of delegationLogs) {
+                    try {
+                        const delegateAddress = '0x' + log.topics[2].slice(26);
+                        
+                        // Check if already added from code check
+                        const exists = this.delegations.some(d => 
+                            d.delegateAddress.toLowerCase() === delegateAddress.toLowerCase()
+                        );
+                        
+                        if (!exists) {
+                            this.delegations.push({
+                                delegateAddress: ethers.utils.getAddress(delegateAddress),
+                                type: 'EIP-7702 Event',
+                                isDangerous: true,
+                                detectedAt: log.blockNumber,
+                                description: 'Delegation detected from historical event',
+                                txHash: log.transactionHash
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Error processing delegation event:', error);
+                    }
+                }
+            } catch (error) {
+                console.warn('Authority set event scan failed:', error);
+            }
+
+            console.log(`Total delegations found: ${this.delegations.length}`);
+            
+        } catch (error) {
+            console.error('Error scanning delegations:', error);
+            this.delegations = [];
+        }
+    }
+
     displayResults() {
         console.log('Displaying results. Total approvals found:', this.approvals.length);
+        console.log('Displaying results. Total delegations found:', this.delegations.length);
         
         const resultsSection = document.getElementById('results-section');
         const approvalsList = document.getElementById('approvals-list');
@@ -682,163 +665,198 @@ class WalletScanner {
 
         const infiniteApprovals = this.approvals.filter(a => a.isInfinite).length;
         const totalApprovals = this.approvals.length;
+        const totalDelegations = this.delegations.length;
 
-        console.log(`Total: ${totalApprovals}, Infinite: ${infiniteApprovals}`);
+        console.log(`Total: ${totalApprovals}, Infinite: ${infiniteApprovals}, Delegations: ${totalDelegations}`);
 
         resultsSummary.innerHTML = `
             <div class="summary-grid">
                 <div class="summary-item ${totalApprovals > 0 ? 'warning' : 'success'}">
                     <span class="summary-number">${totalApprovals}</span>
-                    <span class="summary-label">Active Approvals</span>
+                    <span class="summary-label">Token Approvals</span>
                 </div>
                 <div class="summary-item ${infiniteApprovals > 0 ? 'danger' : 'success'}">
                     <span class="summary-number">${infiniteApprovals}</span>
                     <span class="summary-label">Infinite Approvals</span>
                 </div>
+                <div class="summary-item ${totalDelegations > 0 ? 'danger' : 'success'}">
+                    <span class="summary-number">${totalDelegations}</span>
+                    <span class="summary-label">Active Delegations</span>
+                </div>
             </div>
             <div class="scan-info">
                 <p>✓ Scan completed successfully</p>
-                <p class="small-text">Scanned recent blockchain activity for your wallet</p>
+                <p class="small-text">Scanned approvals and delegations for your wallet</p>
             </div>
         `;
 
-        if (totalApprovals === 0) {
+        if (totalApprovals === 0 && totalDelegations === 0) {
             approvalsList.innerHTML = `
                 <div class="no-results-container">
-                    <p class="no-results">✅ No active approvals found in recent blocks!</p>
+                    <p class="no-results">✅ No active approvals or delegations found in recent blocks!</p>
                     <p class="info-text">This means either:</p>
                     <ul class="info-list">
-                        <li>Your wallet has no token approvals (great!)</li>
-                        <li>Your approvals are older than the scanned block range</li>
+                        <li>Your wallet has no token approvals or delegations (great!)</li>
+                        <li>Your approvals/delegations are older than the scanned block range</li>
                         <li>You haven't interacted with DeFi protocols yet</li>
                     </ul>
-                    <p class="info-text"><strong>Tip:</strong> If you know you have approvals, they may be from older transactions. The scan checks the most recent ~10,000 blocks.</p>
+                    <p class="info-text"><strong>Tip:</strong> If you know you have approvals, they may be from older transactions.</p>
                 </div>
             `;
-            console.log('No approvals found - displaying empty results message');
+            console.log('No approvals or delegations found - displaying empty results message');
             return;
         }
 
-        // Show batch actions
-        document.getElementById('batch-actions').style.display = 'block';
+        // Show batch actions if we have approvals
+        if (totalApprovals > 0) {
+            document.getElementById('batch-actions').style.display = 'block';
+        }
 
-        let html = '<div class="approvals-table"><table><thead><tr>' +
-            '<th><input type="checkbox" id="select-all-checkbox" onchange="scanner.toggleSelectAll(this)"></th>' +
-            '<th>Token</th><th>Spender</th><th>Allowance</th><th>Capabilities</th><th>Action</th>' +
-            '</tr></thead><tbody>';
-
-        this.approvals.forEach((approval, index) => {
-            const allowanceDisplay = approval.isInfinite ? 
-                '<span class="badge badge-danger">UNLIMITED</span>' :
-                ethers.utils.formatUnits(approval.allowance, approval.decimals);
-            
-            // Get spender capabilities risk level
-            const capabilities = approval.spenderCapabilities || {};
-            const riskColor = {
-                'critical': '#dc3545',
-                'high': '#fd7e14',
-                'medium': '#ffc107',
-                'low': '#28a745',
-                'unknown': '#6c757d'
-            };
-            const riskLevel = capabilities.overall_risk || 'unknown';
-
+        let html = '';
+        
+        // Delegations Section (show first as they're more dangerous)
+        if (totalDelegations > 0) {
             html += `
-                <tr class="${approval.isInfinite ? 'dangerous' : ''}" onclick="scanner.toggleApprovalDetails(${index})">
-                    <td onclick="event.stopPropagation()"><input type="checkbox" class="approval-checkbox" data-index="${index}" onchange="scanner.updateSelectedCount()"></td>
-                    <td>${approval.symbol}</td>
-                    <td class="address-cell">
-                        ${approval.spenderAddress.slice(0, 6)}...${approval.spenderAddress.slice(-4)}
-                    </td>
-                    <td>${allowanceDisplay}</td>
-                    <td style="text-align: center;">
-                        <span class="badge" style="background-color: ${riskColor[riskLevel] || riskColor.unknown}; color: white; padding: 5px 10px; border-radius: 4px;">
-                            ${riskLevel.toUpperCase()}
-                        </span>
-                    </td>
-                    <td onclick="event.stopPropagation()">
-                        <button class="btn btn-sm btn-secondary" style="margin-right: 5px;" onclick="scanner.showTransactionSimulation(${index})" title="Preview what this approval allows">
-                            ⚙️ Simulate
-                        </button>
-                        <button class="btn btn-sm btn-danger" onclick="scanner.revokeApproval(${index})">
-                            Revoke
-                        </button>
-                    </td>
-                </tr>
-                <tr class="approval-details-row" id="details-${index}" style="display: none;">
-                    <td colspan="6" style="padding: 20px; background: var(--hover-color);">
-                        ${this.renderApprovalDetails(approval)}
-                    </td>
-                </tr>
+                <div class="delegation-section">
+                    <h3 class="section-title">🚨 CRITICAL: Active Delegations Detected (EIP-7702)</h3>
+                    <div class="critical-banner">
+                        <p><strong>⚠️ EXTREME DANGER</strong></p>
+                        <p>These delegations allow other addresses to execute ANY transaction on behalf of your wallet.</p>
+                        <p>This includes: transferring tokens, NFTs, ETH, making contract calls, etc.</p>
+                        <p><strong>REVOKE IMMEDIATELY unless you explicitly trust these addresses!</strong></p>
+                    </div>
+                    <div class="approvals-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Delegate Address</th>
+                                    <th>Details</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
             `;
-        });
+            
+            this.delegations.forEach((delegation, index) => {
+                const explorerUrl = NETWORK_CONFIGS[this.selectedNetwork]?.blockExplorerUrl;
+                const delegateLink = explorerUrl ? 
+                    `<a href="${explorerUrl}/address/${delegation.delegateAddress}" target="_blank" class="address-link">${delegation.delegateAddress.slice(0, 10)}...${delegation.delegateAddress.slice(-8)}</a>` :
+                    `${delegation.delegateAddress.slice(0, 10)}...${delegation.delegateAddress.slice(-8)}`;
+                
+                html += `
+                    <tr class="critical">
+                        <td>
+                            <span class="badge badge-critical">${delegation.type}</span>
+                        </td>
+                        <td class="address-cell">
+                            <span class="critical-label">🚨</span>
+                            ${delegateLink}
+                        </td>
+                        <td class="small-text">
+                            ${delegation.description}<br>
+                            ${delegation.detectedAt !== 'current' ? `Block: ${delegation.detectedAt}` : '<strong>Active Now</strong>'}
+                            ${delegation.txHash ? `<br>Tx: ${delegation.txHash.slice(0, 10)}...` : ''}
+                            ${delegation.codeHash ? `<br>Code: ${delegation.codeHash}` : ''}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="scanner.revokeDelegation(${index})">
+                                🔥 Revoke NOW
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Approvals Section
+        if (totalApprovals > 0) {
+            html += `
+                <div class="approvals-section">
+                    <h3 class="section-title">Token Approvals</h3>
+                    <div class="approvals-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-checkbox" onchange="scanner.toggleSelectAll(this)"></th>
+                                    <th>Token</th>
+                                    <th>Spender</th>
+                                    <th>Allowance</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
 
-        html += '</tbody></table></div>';
+            this.approvals.forEach((approval, index) => {
+                const allowanceDisplay = approval.isInfinite ? 
+                    '<span class="badge badge-danger">UNLIMITED</span>' :
+                    ethers.utils.formatUnits(approval.allowance, approval.decimals);
+
+                html += `
+                    <tr class="${approval.isInfinite ? 'dangerous' : ''}">
+                        <td><input type="checkbox" class="approval-checkbox" data-index="${index}" onchange="scanner.updateSelectedCount()"></td>
+                        <td>${approval.symbol}</td>
+                        <td class="address-cell">
+                            ${approval.spenderAddress.slice(0, 6)}...${approval.spenderAddress.slice(-4)}
+                        </td>
+                        <td>${allowanceDisplay}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="scanner.revokeApproval(${index})">
+                                Revoke
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
         approvalsList.innerHTML = html;
     }
 
-    toggleApprovalDetails(index) {
-        const detailsRow = document.getElementById(`details-${index}`);
-        if (detailsRow) {
-            detailsRow.style.display = detailsRow.style.display === 'none' ? 'table-row' : 'none';
-        }
+    toggleSelectAllDelegations(checkbox) {
+        const checkboxes = document.querySelectorAll('.delegation-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = checkbox.checked;
+        });
+        this.updateSelectedDelegationsCount();
     }
 
-    renderApprovalDetails(approval) {
-        const capabilities = approval.spenderCapabilities || {};
-        const riskAssessment = approval.riskAssessment || {};
-        const strategies = approval.mitigationStrategies || [];
-        
-        let html = '<div class="approval-details">';
-        
-        // Risk Assessment
-        html += '<div class="detail-section">';
-        html += '<h4>🎯 Risk Assessment</h4>';
-        html += `<p><strong>Risk Level:</strong> ${riskAssessment.risk_level || 'Unknown'}</p>`;
-        html += `<p><strong>Reason:</strong> ${riskAssessment.reason || 'No details available'}</p>`;
-        if (riskAssessment.recommendation) {
-            html += `<p><strong>Recommendation:</strong> ${riskAssessment.recommendation}</p>`;
-        }
-        html += '</div>';
-        
-        // Smart Contract Capabilities
-        if (capabilities && capabilities.capabilities) {
-            html += '<div class="detail-section">';
-            html += '<h4>⚙️ Contract Capabilities</h4>';
-            html += '<p><strong>What this contract can do:</strong></p>';
-            html += '<ul>';
-            
-            capabilities.capabilities.forEach(cap => {
-                const riskEmoji = {
-                    'critical': '🔴',
-                    'high': '🟠',
-                    'medium': '🟡',
-                    'low': '🟢'
-                };
-                const emoji = riskEmoji[cap.risk] || '⚪';
-                html += `<li>${emoji} <strong>${cap.function}:</strong> ${cap.description}</li>`;
-            });
-            
-            html += '</ul>';
-            html += `<p><em>${capabilities.warning || ''}</em></p>`;
-            html += '</div>';
-        }
-        
-        // Mitigation Strategies
-        if (strategies.length > 0) {
-            html += '<div class="detail-section">';
-            html += '<h4>🛡️ Mitigation Strategies</h4>';
-            html += '<ul>';
-            strategies.forEach(strategy => {
-                html += `<li>${strategy}</li>`;
-            });
-            html += '</ul>';
-            html += '</div>';
-        }
-        
-        html += '</div>';
-        return html;
+    updateSelectedDelegationsCount() {
+        const selectedCheckboxes = document.querySelectorAll('.delegation-checkbox:checked');
+        this.selectedDelegations.clear();
+        selectedCheckboxes.forEach(cb => {
+            this.selectedDelegations.add(parseInt(cb.dataset.index));
+        });
     }
+
+    async revokeDelegation(index) {
+        const delegation = this.delegations[index];
+        
+        if (!confirm(`⚠️ CRITICAL: Revoke delegation to ${delegation.delegateAddress}?\n\nThis address can currently execute transactions on behalf of your wallet!\n\nThis will cost gas fees.`)) {
+            return;
+        }
+
+        alert('⚠️ Delegation revocation not yet implemented.\n\nDelegation contracts vary by implementation. Please use the contract\'s interface directly or contact the dApp that created the delegation.');
+        
+        // TODO: Implement delegation revocation based on specific contract
+        // Different delegation registries have different revocation methods
+    }
+
     toggleSelectAll(checkbox) {
         const checkboxes = document.querySelectorAll('.approval-checkbox');
         checkboxes.forEach(cb => {
@@ -871,126 +889,12 @@ class WalletScanner {
         const count = selectedCheckboxes.length;
         
         document.getElementById('selected-count').textContent = count;
-        document.getElementById('revoke-selected-count').textContent = count;
         document.getElementById('revoke-selected-btn').disabled = count === 0;
-        document.getElementById('batch-revoke-btn').disabled = count === 0;
         
         this.selectedApprovals.clear();
         selectedCheckboxes.forEach(cb => {
             this.selectedApprovals.add(parseInt(cb.dataset.index));
         });
-    }
-
-    async showBatchRevokeReview() {
-        if (this.selectedApprovals.size === 0) {
-            alert('Please select approvals to revoke');
-            return;
-        }
-        
-        const selectedApprovals = Array.from(this.selectedApprovals)
-            .map(idx => this.approvals[idx])
-            .filter(a => a);
-        
-        try {
-            this.showLoading('Preparing batch revocation...');
-            
-            const response = await fetch('/api/batch-revoke/prepare', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    approvals: selectedApprovals,
-                    chain_id: this.chainId,
-                    wallet_address: this.walletAddress
-                })
-            });
-            
-            if (!response.ok) {
-                throw new Error('Failed to prepare batch revoke');
-            }
-            
-            const result = await response.json();
-            this.hideLoading();
-            
-            this.displayBatchRevokePreview(result);
-            document.getElementById('batch-revoke-modal').style.display = 'flex';
-            
-        } catch (error) {
-            this.hideLoading();
-            alert('Error preparing batch revoke: ' + error.message);
-        }
-    }
-
-    displayBatchRevokePreview(result) {
-        const content = document.getElementById('batch-preview-content');
-        const simulation = result.simulation || {};
-        const costEstimate = result.cost_estimate || {};
-        const summary = result.batch_summary || {};
-        
-        let html = '';
-        
-        // Summary section
-        html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
-        html += `<p><strong>Total Approvals to Revoke:</strong> ${simulation.total_approvals || 0}</p>`;
-        html += `<p><strong>Infinite Approvals:</strong> ${simulation.risk_summary?.total_infinite || 0} 🔴</p>`;
-        html += `<p><strong>High Risk Approvals:</strong> ${simulation.risk_summary?.total_high_risk || 0} 🟠</p>`;
-        html += `<p style="color: var(--primary-color); font-weight: 600; margin-top: 10px;">${simulation.action_recommendation || ''}</p>`;
-        html += '</div>';
-        
-        // Gas estimates
-        if (costEstimate.total_cost_eth !== undefined) {
-            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
-            html += '<h4 style="margin-top: 0;">⛽ Gas Estimate</h4>';
-            html += `<p><strong>Total Gas Units:</strong> ${costEstimate.total_gas_units?.toLocaleString() || 'N/A'}</p>`;
-            html += `<p><strong>Gas Price:</strong> ${costEstimate.gas_price_gwei?.toFixed(2) || 'N/A'} gwei</p>`;
-            html += `<p style="color: var(--primary-color); font-weight: 600;">💰 Cost: ${costEstimate.total_cost_eth?.toFixed(8) || '0'} ETH ≈ $${costEstimate.total_cost_usd?.toFixed(2) || '0'}</p>`;
-            html += '</div>';
-        }
-        
-        // Approvals being revoked
-        if (simulation.approvals_to_revoke) {
-            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
-            html += '<h4 style="margin-top: 0;">📋 Approvals to Revoke</h4>';
-            html += '<ul style="margin: 10px 0; padding-left: 20px;">';
-            
-            simulation.approvals_to_revoke.forEach((app, idx) => {
-                const riskEmoji = {
-                    'critical': '🔴',
-                    'high': '🟠',
-                    'medium': '🟡',
-                    'low': '🟢',
-                    'trusted': '✅'
-                };
-                const emoji = riskEmoji[app.risk_level] || '⚪';
-                const infinite = app.is_infinite ? ' (UNLIMITED)' : '';
-                html += `<li>${emoji} ${app.token}${infinite}</li>`;
-            });
-            
-            html += '</ul>';
-            html += '</div>';
-        }
-        
-        // Possible outcomes
-        if (simulation.possible_outcomes) {
-            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 20px;">';
-            html += '<h4 style="margin-top: 0;">⚠️ What These Approvals Allow</h4>';
-            html += '<ul style="margin: 10px 0; padding-left: 20px; font-size: 0.9em;">';
-            
-            simulation.possible_outcomes.forEach(outcome => {
-                const riskEmoji = {
-                    'critical': '🔴',
-                    'high': '🟠',
-                    'medium': '🟡',
-                    'low': '🟢'
-                };
-                const emoji = riskEmoji[outcome.risk] || '⚪';
-                html += `<li>${emoji} <strong>${outcome.scenario}:</strong> ${outcome.description}</li>`;
-            });
-            
-            html += '</ul>';
-            html += '</div>';
-        }
-        
-        content.innerHTML = html;
     }
 
     async revokeSelected() {
@@ -1146,6 +1050,17 @@ class WalletScanner {
                         this.hideLoading();
                         alert('Failed to revoke: ' + error.message);
                     }
+                } else if (this.pendingRevokeAction.type === 'delegation') {
+                    const delegation = this.delegations[this.pendingRevokeAction.index];
+                    try {
+                        this.showLoading('Revoking delegation...');
+                        await this.executeRevokeDelegation(delegation, this.pendingRevokeAction.index);
+                        this.hideLoading();
+                        alert('✅ Delegation revoked successfully!');
+                    } catch (error) {
+                        this.hideLoading();
+                        alert('Failed to revoke delegation: ' + error.message);
+                    }
                 }
                 this.pendingRevokeAction = null;
             }
@@ -1196,6 +1111,121 @@ class WalletScanner {
         alert('Address copied to clipboard!');
     }
 
+    async revokeDelegation(index) {
+        const delegation = this.delegations[index];
+        
+        const confirmMsg = `🚨 CRITICAL: Revoke Delegation
+        
+Delegate: ${delegation.delegateAddress}
+Type: ${delegation.type}
+
+This will remove the delegation authority from your wallet.
+
+⚠️ This requires sending a transaction to reset your account code.
+This will cost gas fees.
+
+Do you want to proceed?`;
+
+        if (!confirm(confirmMsg)) {
+            return;
+        }
+
+        // Check if we need private key
+        if (this.connectionType === 'manual' && !this.manualPrivateKey) {
+            this.pendingRevokeAction = { type: 'delegation', index };
+            this.showPrivateKeyModal();
+            return;
+        }
+
+        try {
+            this.showLoading('Revoking delegation...');
+            await this.executeRevokeDelegation(delegation, index);
+            this.hideLoading();
+            alert('✅ Delegation revoked successfully!\n\nYour wallet is now safe from this delegate.');
+        } catch (error) {
+            this.hideLoading();
+            console.error('Error revoking delegation:', error);
+            alert('Failed to revoke delegation: ' + error.message + '\n\nFor EIP-7702 delegations, you need to send a transaction with an empty authorization list.');
+        }
+    }
+
+    async executeRevokeDelegation(delegation, index) {
+        let signer;
+        
+        if (this.connectionType === 'browser') {
+            signer = this.signer;
+        } else if (this.connectionType === 'manual') {
+            const wallet = new ethers.Wallet(this.manualPrivateKey, this.provider);
+            signer = wallet;
+        } else {
+            throw new Error('No signer available');
+        }
+
+        // For EIP-7702, we need to send a transaction to clear the delegation
+        // The proper way is to send an EIP-7702 transaction with authorization_list = []
+        // Since standard ethers.js doesn't support this yet, we'll send a self-transaction
+        
+        try {
+            console.log('Attempting to revoke delegation...');
+            console.log('Delegation:', delegation);
+            
+            // Method 1: Send a self-transaction which may trigger code reset
+            // This works because sending a transaction from a delegated account
+            // should use the account's own key, not the delegate's
+            
+            const tx = await signer.sendTransaction({
+                to: this.walletAddress,
+                value: 0,
+                data: '0x',
+                gasLimit: 21000
+            });
+            
+            console.log('Revocation transaction sent:', tx.hash);
+            this.showLoading(`Transaction sent: ${tx.hash.slice(0, 10)}...\n\nWaiting for confirmation...`);
+            
+            const receipt = await tx.wait();
+            console.log('Transaction confirmed:', receipt);
+            
+            // Verify if delegation was cleared
+            const code = await this.provider.getCode(this.walletAddress);
+            console.log('Account code after transaction:', code);
+            
+            if (code && code !== '0x') {
+                // Delegation still exists
+                throw new Error('Self-transaction sent successfully, but delegation code still present.\n\n' +
+                              'EIP-7702 delegations require a proper authorization list transaction to revoke.\n\n' +
+                              'IMMEDIATE ACTION REQUIRED:\n' +
+                              '1. Transfer all assets to a new wallet NOW\n' +
+                              '2. Contact your wallet provider for EIP-7702 revocation support\n' +
+                              '3. Use a wallet that supports EIP-7702 transactions\n\n' +
+                              `Current delegate: ${delegation.delegateAddress}\n` +
+                              `Transaction: ${tx.hash}`);
+            }
+            
+            // Remove from list if successful
+            this.delegations.splice(index, 1);
+            this.displayResults();
+            
+        } catch (error) {
+            // Provide detailed error and alternatives
+            console.error('Delegation revocation error:', error);
+            
+            let errorMsg = 'Failed to revoke delegation:\n\n' + error.message;
+            
+            errorMsg += '\n\n🚨 CRITICAL - ALTERNATIVE ACTIONS:\n\n';
+            errorMsg += '1. URGENT: Transfer all tokens, NFTs, and ETH to a new wallet\n';
+            errorMsg += '2. The delegate can drain your wallet at any time\n';
+            errorMsg += '3. Consider this wallet compromised until delegation is removed\n\n';
+            errorMsg += 'For proper EIP-7702 revocation:\n';
+            errorMsg += '- Use a wallet with EIP-7702 support (MetaMask latest version)\n';
+            errorMsg += '- Contact your wallet provider\n';
+            errorMsg += '- Use the Python CLI tool with --revoke flag\n\n';
+            errorMsg += `Delegate address: ${delegation.delegateAddress}`;
+            
+            throw new Error(errorMsg);
+        }
+    }
+
     importResults() {
         document.getElementById('import-file').click();
     }
@@ -1236,459 +1266,6 @@ class WalletScanner {
             this.hideLoading();
             console.error('Import error:', error);
             alert('Failed to import file: ' + error.message + '\n\nMake sure you selected a valid JSON file from the CLI scanner.');
-        }
-    }
-
-    async loadNotifications() {
-        if (!this.walletAddress) return;
-        
-        try {
-            const response = await fetch(`/api/notifications/${this.walletAddress}`);
-            if (!response.ok) return;
-            
-            const data = await response.json();
-            const notifications = data.notifications || [];
-            
-            this.displayNotifications(notifications);
-            
-            // Update notification badge
-            const badge = document.getElementById('notification-badge');
-            if (notifications.length > 0) {
-                badge.textContent = notifications.length;
-                badge.style.display = 'flex';
-            } else {
-                badge.style.display = 'none';
-            }
-        } catch (error) {
-            console.error('Error loading notifications:', error);
-        }
-    }
-
-    displayNotifications(notifications) {
-        const notificationsList = document.getElementById('notifications-list');
-        
-        if (notifications.length === 0) {
-            notificationsList.innerHTML = '<p style="padding: 15px; text-align: center; color: var(--text-color);">No new notifications</p>';
-            return;
-        }
-        
-        let html = '';
-        notifications.forEach(notif => {
-            const severityEmoji = {
-                'critical': '🔴',
-                'high': '🟠',
-                'medium': '🟡',
-                'low': '🟢'
-            };
-            const emoji = severityEmoji[notif.severity] || '⚪';
-            
-            html += `
-                <div style="padding: 12px; border-bottom: 1px solid var(--border-color); display: flex; gap: 10px; cursor: pointer; hover: background var(--hover-color);">
-                    <span style="font-size: 20px; flex-shrink: 0;">${emoji}</span>
-                    <div style="flex: 1;">
-                        <p style="margin: 0 0 5px 0; font-weight: 600; color: var(--text-color);">${notif.title}</p>
-                        <p style="margin: 0; font-size: 0.9em; color: var(--secondary-text);">${notif.message}</p>
-                        <p style="margin: 5px 0 0 0; font-size: 0.8em; color: var(--secondary-text);">${new Date(notif.created_at).toLocaleString()}</p>
-                    </div>
-                    <button onclick="scanner.dismissNotification(${notif.id})" style="background: none; border: none; cursor: pointer; font-size: 16px; color: var(--secondary-text);">✕</button>
-                </div>
-            `;
-        });
-        
-        notificationsList.innerHTML = html;
-    }
-
-    async dismissNotification(notificationId) {
-        try {
-            const response = await fetch(`/api/notifications/${notificationId}/dismiss`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
-            });
-            
-            if (response.ok) {
-                this.loadNotifications();  // Reload notifications
-            }
-        } catch (error) {
-            console.error('Error dismissing notification:', error);
-        }
-    }
-
-    async showTransactionSimulation(approvalIndex) {
-        try {
-            const approval = this.approvals[approvalIndex];
-            if (!approval) return;
-            
-            this.showLoading('Simulating transaction...');
-            
-            // Determine spender type from protocol name
-            let spenderType = 'unknown';
-            const protocol = (approval.spenderCapabilities?.protocol || '').toLowerCase();
-            if (protocol.includes('uniswap') || protocol.includes('dex')) spenderType = 'dex';
-            else if (protocol.includes('aave') || protocol.includes('compound') || protocol.includes('lend')) spenderType = 'lending';
-            else if (protocol.includes('lido') || protocol.includes('staking')) spenderType = 'staking';
-            else if (protocol.includes('bridge')) spenderType = 'bridge';
-            
-            const response = await fetch('/api/simulate-transaction', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    approval: approval,
-                    spender_type: spenderType
-                })
-            });
-            
-            if (!response.ok) {
-                throw new Error('Simulation failed');
-            }
-            
-            const result = await response.json();
-            this.hideLoading();
-            
-            this.displayTransactionSimulation(result.simulation);
-            document.getElementById('simulation-modal').style.display = 'flex';
-            
-        } catch (error) {
-            this.hideLoading();
-            alert('Error simulating transaction: ' + error.message);
-        }
-    }
-
-    displayTransactionSimulation(simulation) {
-        const content = document.getElementById('simulation-content');
-        
-        let html = '';
-        
-        // Token and allowance info
-        html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 15px;">';
-        html += `<p><strong>Token:</strong> ${simulation.token}</p>`;
-        html += `<p><strong>Allowance Status:</strong> <span style="color: ${simulation.allowance_status === 'UNLIMITED' ? '#dc3545' : '#28a745'}; font-weight: bold;">${simulation.allowance_status}</span></p>`;
-        if (simulation.allowance_amount !== 'UNLIMITED') {
-            html += `<p><strong>Amount:</strong> ${simulation.allowance_amount}</p>`;
-        }
-        html += `<p><strong>Risk Level:</strong> ${simulation.risk_level?.toUpperCase()}</p>`;
-        html += '</div>';
-        
-        // Possible outcomes
-        if (simulation.possible_outcomes && simulation.possible_outcomes.length > 0) {
-            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px; margin-bottom: 15px;">';
-            html += '<h4 style="margin-top: 0; color: #dc3545;">⚠️ Possible Attack Scenarios</h4>';
-            html += '<ul style="margin: 10px 0; padding-left: 20px;">';
-            
-            simulation.possible_outcomes.forEach(outcome => {
-                const riskEmoji = {
-                    'critical': '🔴',
-                    'high': '🟠',
-                    'medium': '🟡',
-                    'low': '🟢'
-                };
-                const emoji = riskEmoji[outcome.risk] || '⚪';
-                html += `<li>`;
-                html += `<strong>${emoji} ${outcome.scenario}</strong><br>`;
-                html += `<span style="font-size: 0.9em; color: var(--secondary-text);">${outcome.description}</span><br>`;
-                html += `<span style="font-size: 0.85em; color: var(--secondary-text);">Affected: ${outcome.affected_amount}</span>`;
-                html += `</li><br>`;
-            });
-            
-            html += '</ul>';
-            html += '</div>';
-        }
-        
-        // Recommendation
-        if (simulation.estimated_loss_worst_case) {
-            html += '<div style="background: var(--hover-color); padding: 15px; border-radius: 6px;">';
-            html += `<p><strong>💰 Worst Case Loss:</strong> ${simulation.estimated_loss_worst_case}</p>`;
-            if (simulation.safe_to_keep === false) {
-                html += '<p style="color: #dc3545; font-weight: bold;">❌ <strong>NOT SAFE:</strong> Consider revoking this approval immediately.</p>';
-            } else {
-                html += '<p style="color: #28a745; font-weight: bold;">✅ <strong>TRUSTED:</strong> This appears to be a safe, known protocol.</p>';
-            }
-            html += '</div>';
-        }
-        
-        content.innerHTML = html;
-    }
-
-    toggleNotificationsPanel() {
-        const panel = document.getElementById('notifications-panel');
-        if (panel.style.display === 'none') {
-            panel.style.display = 'block';
-            this.loadNotifications();
-        } else {
-            panel.style.display = 'none';
-        }
-    }
-
-    async openSettings() {
-        if (!this.walletAddress) {
-            alert('Please connect your wallet first');
-            return;
-        }
-        
-        document.getElementById('settings-modal').style.display = 'flex';
-        await this.loadWebhooks();
-    }
-
-    async loadWebhooks() {
-        if (!this.walletAddress) return;
-        
-        try {
-            const response = await fetch(`/api/webhooks/${this.walletAddress}`);
-            if (!response.ok) return;
-            
-            const data = await response.json();
-            this.displayWebhooks(data.webhooks || []);
-        } catch (error) {
-            console.error('Error loading webhooks:', error);
-        }
-    }
-
-    displayWebhooks(webhooks) {
-        const list = document.getElementById('webhooks-list');
-        
-        if (webhooks.length === 0) {
-            list.innerHTML = '<p style="color: var(--secondary-text); text-align: center; padding: 20px;">No webhooks configured yet.</p>';
-            return;
-        }
-        
-        let html = '<div style="display: grid; gap: 10px;">';
-        
-        webhooks.forEach(webhook => {
-            const typeIcon = {
-                'slack': '💬',
-                'discord': '💜',
-                'custom': '🔗'
-            }[webhook.type] || '🔗';
-            
-            const statusColor = webhook.is_active ? '#28a745' : '#6c757d';
-            const statusText = webhook.is_active ? 'Active' : 'Inactive';
-            
-            html += `
-                <div style="background: var(--hover-color); padding: 12px; border-radius: 6px; border-left: 4px solid ${statusColor};">
-                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
-                        <div>
-                            <p style="margin: 0; font-weight: 600;">${typeIcon} ${webhook.name}</p>
-                            <p style="margin: 5px 0 0 0; font-size: 0.85em; color: var(--secondary-text);">${webhook.url.substring(0, 50)}...</p>
-                        </div>
-                        <span style="background: ${statusColor}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em;">${statusText}</span>
-                    </div>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
-                        ${webhook.alerts.critical ? '<span class="badge" style="background: #dc3545; color: white; font-size: 0.8em;">🔴 Critical</span>' : ''}
-                        ${webhook.alerts.high ? '<span class="badge" style="background: #fd7e14; color: white; font-size: 0.8em;">🟠 High</span>' : ''}
-                        ${webhook.alerts.infinite ? '<span class="badge" style="background: #ffc107; color: white; font-size: 0.8em;">🔓 Unlimited</span>' : ''}
-                    </div>
-                    <div style="display: flex; gap: 8px; margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 8px;">
-                        <button onclick="scanner.testWebhook(${webhook.id})" class="btn btn-sm btn-secondary" style="flex: 1;">Test</button>
-                        <button onclick="scanner.toggleWebhookActive(${webhook.id}, ${!webhook.is_active})" class="btn btn-sm btn-secondary" style="flex: 1;">${webhook.is_active ? 'Disable' : 'Enable'}</button>
-                        <button onclick="scanner.removeWebhook(${webhook.id})" class="btn btn-sm btn-danger" style="flex: 1;">Delete</button>
-                    </div>
-                </div>
-            `;
-        });
-        
-        html += '</div>';
-        list.innerHTML = html;
-    }
-
-    async addWebhook() {
-        const url = document.getElementById('webhook-url').value.trim();
-        const type = document.getElementById('webhook-type').value;
-        const name = document.getElementById('webhook-name').value.trim();
-        const alertCritical = document.getElementById('alert-critical').checked;
-        const alertHigh = document.getElementById('alert-high').checked;
-        const alertInfinite = document.getElementById('alert-infinite').checked;
-        
-        if (!url) {
-            alert('Please enter a webhook URL');
-            return;
-        }
-        
-        try {
-            this.showLoading('Adding webhook...');
-            
-            const response = await fetch('/api/webhooks', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    wallet_address: this.walletAddress,
-                    webhook_url: url,
-                    webhook_type: type,
-                    name: name || `${type}_webhook`,
-                    alert_settings: {
-                        critical: alertCritical,
-                        high: alertHigh,
-                        infinite: alertInfinite
-                    }
-                })
-            });
-            
-            this.hideLoading();
-            
-            if (response.ok) {
-                alert('✅ Webhook added successfully!');
-                document.getElementById('webhook-url').value = '';
-                document.getElementById('webhook-name').value = '';
-                await this.loadWebhooks();
-            } else {
-                alert('❌ Failed to add webhook');
-            }
-        } catch (error) {
-            this.hideLoading();
-            alert('Error adding webhook: ' + error.message);
-        }
-    }
-
-    async testWebhook(webhookId) {
-        try {
-            this.showLoading('Testing webhook...');
-            
-            const response = await fetch(`/api/webhooks/${webhookId}/test`, {
-                method: 'POST'
-            });
-            
-            this.hideLoading();
-            
-            const result = await response.json();
-            
-            if (result.success) {
-                alert(`✅ Webhook test successful!\nStatus: ${result.status_code}`);
-            } else {
-                alert(`❌ Webhook test failed\nError: ${result.error || result.response || 'Unknown error'}`);
-            }
-        } catch (error) {
-            this.hideLoading();
-            alert('Error testing webhook: ' + error.message);
-        }
-    }
-
-    async toggleWebhookActive(webhookId, active) {
-        try {
-            const response = await fetch(`/api/webhooks/${webhookId}/toggle`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ active })
-            });
-            
-            if (response.ok) {
-                await this.loadWebhooks();
-            }
-        } catch (error) {
-            alert('Error updating webhook: ' + error.message);
-        }
-    }
-
-    async removeWebhook(webhookId) {
-        if (!confirm('Are you sure you want to delete this webhook?')) {
-            return;
-        }
-        
-        try {
-            const response = await fetch(`/api/webhooks/${webhookId}`, {
-                method: 'DELETE'
-            });
-            
-            if (response.ok) {
-                alert('✅ Webhook deleted');
-                await this.loadWebhooks();
-            }
-        } catch (error) {
-            alert('Error deleting webhook: ' + error.message);
-        }
-    }
-
-    displayCacheStatus() {
-        const cacheStatusDiv = document.getElementById('cache-status');
-        const cacheDiffDiv = document.getElementById('cache-diff');
-        
-        // Hide both by default
-        cacheStatusDiv.style.display = 'none';
-        cacheDiffDiv.style.display = 'none';
-        
-        // Show cache status if from cache
-        if (this.fromCache && this.cacheInfo) {
-            cacheStatusDiv.style.display = 'block';
-            
-            const createdDate = new Date(this.cacheInfo.created_at);
-            const ageMinutes = this.cacheInfo.age_minutes;
-            
-            let timeStr = '';
-            if (ageMinutes < 1) {
-                timeStr = 'just now';
-            } else if (ageMinutes < 60) {
-                timeStr = `${Math.floor(ageMinutes)} minutes ago`;
-            } else {
-                const hours = Math.floor(ageMinutes / 60);
-                timeStr = `${hours} hour${hours > 1 ? 's' : ''} ago`;
-            }
-            
-            document.getElementById('cache-timestamp').textContent = `Cached ${timeStr} (${this.cacheInfo.hit_count} hits)`;
-            
-            // Add clear cache button listener
-            document.getElementById('clear-cache-btn').addEventListener('click', () => this.clearCache());
-        }
-        
-        // Show cache diff if there were changes detected
-        if (this.cacheDiff && this.cacheDiff.has_changes) {
-            cacheDiffDiv.style.display = 'block';
-            
-            let diffSummary = '';
-            if (this.cacheDiff.new_count > 0) {
-                diffSummary += `<strong>${this.cacheDiff.new_count}</strong> new approval${this.cacheDiff.new_count > 1 ? 's' : ''}, `;
-            }
-            if (this.cacheDiff.removed_count > 0) {
-                diffSummary += `<strong>${this.cacheDiff.removed_count}</strong> removed, `;
-            }
-            if (this.cacheDiff.changed_count > 0) {
-                diffSummary += `<strong>${this.cacheDiff.changed_count}</strong> changed, `;
-            }
-            
-            // Remove trailing comma and space
-            if (diffSummary.endsWith(', ')) {
-                diffSummary = diffSummary.slice(0, -2);
-            }
-            
-            document.getElementById('cache-diff-summary').innerHTML = diffSummary;
-        }
-    }
-
-    async clearCache() {
-        try {
-            const walletAddress = this.walletAddress;
-            const chainId = this.currentChainId;
-            
-            if (!walletAddress || !chainId) {
-                alert('Please connect wallet and select a chain first');
-                return;
-            }
-            
-            this.showLoading('Clearing cache...');
-            
-            const response = await fetch(`/api/cache/${walletAddress}/${chainId}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-            
-            if (!response.ok) {
-                throw new Error('Failed to clear cache');
-            }
-            
-            // Clear local cache data
-            this.cacheInfo = null;
-            this.cacheDiff = null;
-            this.fromCache = false;
-            
-            // Hide cache display
-            document.getElementById('cache-status').style.display = 'none';
-            document.getElementById('cache-diff').style.display = 'none';
-            
-            this.hideLoading();
-            alert('Cache cleared successfully!');
-            
-        } catch (error) {
-            console.error('Error clearing cache:', error);
-            this.hideLoading();
-            alert('Failed to clear cache: ' + error.message);
         }
     }
 

@@ -218,8 +218,8 @@
 
         <!-- Scan Section -->
         <div id="scan-section" class="card" style="display: none;">
-            <h2>Scan for Approvals</h2>
-            <p class="info-text">Choose how to scan your wallet for approvals:</p>
+            <h2>Scan for Approvals & Delegations</h2>
+            <p class="info-text">Choose how to scan your wallet:</p>
             
             <div class="scan-options">
                 <button id="scan-btn" class="btn btn-primary">
@@ -237,6 +237,15 @@
                         Import JSON File
                     </button>
                 </div>
+            </div>
+            
+            <div class="delegation-info">
+                <h4>🔍 What We Scan:</h4>
+                <ul>
+                    <li><strong>Token Approvals:</strong> ERC20 tokens you've approved for spending</li>
+                    <li><strong>Delegations (EIP-7702):</strong> Addresses that can execute transactions for you</li>
+                </ul>
+                <p class="warning-text">⚠️ Delegations are extremely dangerous - they give full control to another address!</p>
             </div>
             
             <div id="scan-progress" style="display: none;">

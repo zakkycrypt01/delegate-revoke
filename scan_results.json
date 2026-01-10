@@ -1,0 +1,12 @@
+{
+  "approvals": [],
+  "delegations": [
+    {
+      "delegate_address": "0x74df27b812583d3764fc841a58ff88acea319804",
+      "type": "EIP-7702",
+      "detected_at": "current",
+      "description": "Full wallet control delegated via EIP-7702",
+      "is_dangerous": true
+    }
+  ]
+}
