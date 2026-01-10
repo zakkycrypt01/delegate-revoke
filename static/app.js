@@ -8,8 +8,8 @@ const NETWORK_CONFIGS = {
     },
     10: { 
         name: 'Optimism', 
-        rpc: 'https://mainnet.optimism.io',
-        fallbackRpc: ['https://optimism-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/optimism',
+        fallbackRpc: ['https://mainnet.optimism.io', 'https://optimism-rpc.publicnode.com', 'https://1rpc.io/op'],
         explorer: 'https://optimistic.etherscan.io' 
     },
     56: { 
