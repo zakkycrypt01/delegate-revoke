@@ -21,7 +21,7 @@ NETWORK_CONFIGS = {
     '324': {'name': 'zkSync Era', 'rpc': 'https://mainnet.era.zksync.io'},
     '8453': {'name': 'Base', 'rpc': 'https://rpc.ankr.com/base'},
     '42161': {'name': 'Arbitrum', 'rpc': 'https://arb1.arbitrum.io/rpc'},
-    '42220': {'name': 'Celo', 'rpc': 'https://forno.celo.org'},
+    '42220': {'name': 'Celo', 'rpc': 'https://rpc.ankr.com/celo'},
     '43114': {'name': 'Avalanche', 'rpc': 'https://api.avax.network/ext/bc/C/rpc'},
     '59144': {'name': 'Linea', 'rpc': 'https://rpc.linea.build'}
 }

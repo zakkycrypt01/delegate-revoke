@@ -50,8 +50,8 @@ const NETWORK_CONFIGS = {
     },
     42220: { 
         name: 'Celo', 
-        rpc: 'https://forno.celo.org',
-        fallbackRpc: ['https://celo-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/celo',
+        fallbackRpc: ['https://forno.celo.org', 'https://celo-rpc.publicnode.com', 'https://1rpc.io/celo'],
         explorer: 'https://celoscan.io' 
     },
     43114: { 
