@@ -23,7 +23,7 @@ NETWORK_CONFIGS = {
     '42161': {'name': 'Arbitrum', 'rpc': 'https://arb1.arbitrum.io/rpc'},
     '42220': {'name': 'Celo', 'rpc': 'https://rpc.ankr.com/celo'},
     '43114': {'name': 'Avalanche', 'rpc': 'https://api.avax.network/ext/bc/C/rpc'},
-    '59144': {'name': 'Linea', 'rpc': 'https://rpc.linea.build'}
+    '59144': {'name': 'Linea', 'rpc': 'https://rpc.ankr.com/linea'}
 }
 
 @app.route('/')

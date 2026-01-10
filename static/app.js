@@ -62,8 +62,8 @@ const NETWORK_CONFIGS = {
     },
     59144: { 
         name: 'Linea', 
-        rpc: 'https://rpc.linea.build',
-        fallbackRpc: ['https://linea-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/linea',
+        fallbackRpc: ['https://rpc.linea.build', 'https://linea-rpc.publicnode.com', 'https://1rpc.io/linea'],
         explorer: 'https://lineascan.build' 
     }
 };
