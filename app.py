@@ -19,7 +19,7 @@ NETWORK_CONFIGS = {
     '100': {'name': 'Gnosis', 'rpc': 'https://rpc.gnosischain.com'},
     '137': {'name': 'Polygon', 'rpc': 'https://polygon-rpc.com'},
     '324': {'name': 'zkSync Era', 'rpc': 'https://mainnet.era.zksync.io'},
-    '8453': {'name': 'Base', 'rpc': 'https://mainnet.base.org'},
+    '8453': {'name': 'Base', 'rpc': 'https://rpc.ankr.com/base'},
     '42161': {'name': 'Arbitrum', 'rpc': 'https://arb1.arbitrum.io/rpc'},
     '42220': {'name': 'Celo', 'rpc': 'https://forno.celo.org'},
     '43114': {'name': 'Avalanche', 'rpc': 'https://api.avax.network/ext/bc/C/rpc'},

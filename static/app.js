@@ -38,8 +38,8 @@ const NETWORK_CONFIGS = {
     },
     8453: { 
         name: 'Base', 
-        rpc: 'https://mainnet.base.org',
-        fallbackRpc: ['https://base-rpc.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/base',
+        fallbackRpc: ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://1rpc.io/base'],
         explorer: 'https://basescan.org' 
     },
     42161: { 
