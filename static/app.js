@@ -1,10 +1,35 @@
 // Wallet Security Scanner - Frontend Application
 const NETWORK_CONFIGS = {
-    1: { name: 'Ethereum', rpc: 'https://eth.llamarpc.com', explorer: 'https://etherscan.io' },
-    56: { name: 'BSC', rpc: 'https://bsc-dataseed.binance.org/', explorer: 'https://bscscan.com' },
-    137: { name: 'Polygon', rpc: 'https://polygon-rpc.com', explorer: 'https://polygonscan.com' },
-    42161: { name: 'Arbitrum', rpc: 'https://arb1.arbitrum.io/rpc', explorer: 'https://arbiscan.io' },
-    43114: { name: 'Avalanche', rpc: 'https://api.avax.network/ext/bc/C/rpc', explorer: 'https://snowtrace.io' }
+    1: { 
+        name: 'Ethereum', 
+        rpc: 'https://rpc.ankr.com/eth',
+        fallbackRpc: ['https://eth.llamarpc.com', 'https://cloudflare-eth.com'],
+        explorer: 'https://etherscan.io' 
+    },
+    56: { 
+        name: 'BSC', 
+        rpc: 'https://bsc-dataseed1.binance.org/',
+        fallbackRpc: ['https://bsc-dataseed2.binance.org/', 'https://rpc.ankr.com/bsc'],
+        explorer: 'https://bscscan.com' 
+    },
+    137: { 
+        name: 'Polygon', 
+        rpc: 'https://polygon-rpc.com',
+        fallbackRpc: ['https://rpc.ankr.com/polygon', 'https://polygon-bor.publicnode.com'],
+        explorer: 'https://polygonscan.com' 
+    },
+    42161: { 
+        name: 'Arbitrum', 
+        rpc: 'https://arb1.arbitrum.io/rpc',
+        fallbackRpc: ['https://rpc.ankr.com/arbitrum'],
+        explorer: 'https://arbiscan.io' 
+    },
+    43114: { 
+        name: 'Avalanche', 
+        rpc: 'https://api.avax.network/ext/bc/C/rpc',
+        fallbackRpc: ['https://rpc.ankr.com/avalanche'],
+        explorer: 'https://snowtrace.io' 
+    }
 };
 
 const ERC20_ABI = [
@@ -146,8 +171,10 @@ class WalletScanner {
             // Update all network buttons
             document.querySelectorAll('.network-btn').forEach(btn => {
                 btn.classList.remove('selected');
+                if (btn.dataset.chainId === chainId.toString()) {
+                    btn.classList.add('selected');
+                }
             });
-            event.currentTarget.classList.add('selected');
             
             document.getElementById('scan-section').style.display = 'block';
             
@@ -183,25 +210,65 @@ class WalletScanner {
             const network = await this.provider.getNetwork();
             const currentBlock = await this.provider.getBlockNumber();
             
-            // Scan from 1000 blocks ago or genesis
-            const fromBlock = Math.max(0, currentBlock - 50000);
+            // Use smaller block range to avoid RPC limitations (10k blocks)
+            const blockRange = 10000;
+            const fromBlock = Math.max(0, currentBlock - blockRange);
 
-            // Get approval events
-            const filter = {
-                fromBlock: fromBlock,
-                toBlock: 'latest',
-                topics: [
-                    APPROVAL_EVENT_TOPIC,
-                    ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32)
-                ]
-            };
+            console.log(`Scanning from block ${fromBlock} to ${currentBlock}`);
+            console.log(`Wallet address: ${this.walletAddress}`);
 
-            const logs = await this.provider.getLogs(filter);
+            // Get approval events - try multiple approaches
+            let logs = [];
+            
+            try {
+                // Method 1: Try with topics filter
+                const filter = {
+                    fromBlock: fromBlock,
+                    toBlock: 'latest',
+                    topics: [
+                        APPROVAL_EVENT_TOPIC,
+                        ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32)
+                    ]
+                };
+                logs = await this.provider.getLogs(filter);
+                console.log(`Found ${logs.length} approval events`);
+            } catch (filterError) {
+                console.warn('Topic filter failed, trying alternative method:', filterError);
+                
+                // Method 2: Try without address filter (less efficient but more compatible)
+                try {
+                    const simpleFilter = {
+                        fromBlock: Math.max(0, currentBlock - 1000), // Even smaller range
+                        toBlock: 'latest',
+                        topics: [APPROVAL_EVENT_TOPIC]
+                    };
+                    const allLogs = await this.provider.getLogs(simpleFilter);
+                    
+                    // Filter manually for our address
+                    const addressTopic = ethers.utils.hexZeroPad(this.walletAddress.toLowerCase(), 32).toLowerCase();
+                    logs = allLogs.filter(log => 
+                        log.topics[1] && log.topics[1].toLowerCase() === addressTopic
+                    );
+                    console.log(`Filtered to ${logs.length} events for our address`);
+                } catch (simpleError) {
+                    console.error('Simple filter also failed:', simpleError);
+                    throw new Error('Unable to fetch logs from blockchain. Try a different RPC endpoint.');
+                }
+            }
             
             document.getElementById('scan-status').textContent = 
                 `Found ${logs.length} approval events. Analyzing...`;
 
             // Process approvals
+            if (logs.length === 0) {
+                document.getElementById('scan-status').textContent = 
+                    'No approval events found in recent blocks. Your wallet appears clean!';
+                console.log('No approval events found. This could mean:');
+                console.log('1. Your wallet has no approvals (good!)');
+                console.log('2. Approvals are older than the scanned block range');
+                console.log('3. The RPC endpoint has limitations');
+            }
+            
             this.approvals = await this.processApprovals(logs);
 
             // Display results
@@ -214,7 +281,16 @@ class WalletScanner {
             this.hideLoading();
             document.getElementById('scan-progress').style.display = 'none';
             console.error('Error scanning:', error);
-            alert('Scanning failed: ' + error.message);
+            
+            // Show more helpful error message
+            let errorMsg = 'Scanning failed: ' + error.message;
+            if (error.message.includes('query returned more than')) {
+                errorMsg += '\n\nTip: The block range is too large for this RPC. This has been reduced, please try again.';
+            } else if (error.message.includes('timeout')) {
+                errorMsg += '\n\nTip: RPC timeout. Try switching to a different network or try again.';
+            }
+            
+            alert(errorMsg + '\n\nCheck browser console (F12) for more details.');
         }
     }
 
