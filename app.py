@@ -4,12 +4,13 @@ Flask Web Server for Wallet Security Scanner
 Serves the web interface for wallet connection
 """
 
-from flask import Flask, send_from_directory, jsonify, request
+from flask import Flask, send_from_directory, jsonify, request, Response
 import os
 import sys
 from web3 import Web3
 from wallet_scanner import WalletScanner
 from gas_estimator import get_gas_estimator
+from csv_exporter import ApprovalCSVExporter
 
 app = Flask(__name__, static_folder='static')
 
