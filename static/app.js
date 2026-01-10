@@ -26,8 +26,8 @@ const NETWORK_CONFIGS = {
     },
     137: { 
         name: 'Polygon', 
-        rpc: 'https://polygon-rpc.com',
-        fallbackRpc: ['https://rpc.ankr.com/polygon', 'https://polygon-bor.publicnode.com'],
+        rpc: 'https://rpc.ankr.com/polygon',
+        fallbackRpc: ['https://polygon-rpc.com', 'https://polygon-bor.publicnode.com', 'https://1rpc.io/matic'],
         explorer: 'https://polygonscan.com' 
     },
     324: { 
