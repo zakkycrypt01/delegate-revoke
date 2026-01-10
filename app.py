@@ -22,7 +22,8 @@ NETWORK_CONFIGS = {
     '8453': {'name': 'Base', 'rpc': 'https://rpc.ankr.com/base'},
     '42161': {'name': 'Arbitrum', 'rpc': 'https://rpc.ankr.com/arbitrum'},
     '42220': {'name': 'Celo', 'rpc': 'https://rpc.ankr.com/celo'},
-    '43114': {'name': 'Avalanche', 'rpc': 'https://rpc.ankr.com/avalanche'}
+    '43114': {'name': 'Avalanche', 'rpc': 'https://rpc.ankr.com/avalanche'},
+    '59144': {'name': 'Linea', 'rpc': 'https://rpc.ankr.com/linea'}
 }
 
 @app.route('/')
